@@ -1,0 +1,3528 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';img-src data:;connect-src 'self';base-uri 'none';form-action 'none'">
+<meta name="color-scheme" content="dark light">
+<title>KTOOL · 命令中心</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='13' fill='%23715af3'/%3E%3Cpath d='m11 14 10 10-10 10M24 33h13' fill='none' stroke='white' stroke-linecap='round' stroke-linejoin='round' stroke-width='4'/%3E%3C/svg%3E">
+<style>* {
+  box-sizing: border-box;
+}
+:root {
+  color-scheme: dark;
+  --bg: #0e1018;
+  --side: #12141e;
+  --panel: #171a26;
+  --raised: #1e2131;
+  --code: #10121d;
+  --text: #f2f3fc;
+  --soft: #a5acc4;
+  --weak: #929ab4;
+  --line: #292e41;
+  --hover: #2b2e44;
+  --purple: #b5a3ff;
+  --violet: #7052ec;
+  --focus: #a594ff;
+  --active: #292447;
+  --shadow: 0 12px 32px #05061418;
+  --mint: #63e5bf;
+  --gold: #ffc866;
+  --mono: 'Cascadia Code', 'JetBrains Mono', Consolas, 'DejaVu Sans Mono', monospace;
+  --rail: 222px;
+  font:
+    16px/1.55 'Segoe UI',
+    'Microsoft YaHei',
+    'Noto Sans CJK SC',
+    system-ui,
+    sans-serif;
+  color: var(--text);
+  background: var(--bg);
+  scroll-padding-top: 18px;
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f5f6fb;
+  --side: #fff;
+  --panel: #fff;
+  --raised: #f1f3fa;
+  --code: #f5f6fb;
+  --text: #20243a;
+  --soft: #535e77;
+  --weak: #626b85;
+  --line: #dfe2ef;
+  --hover: #eeedfa;
+  --purple: #5c41bc;
+  --active: #efeaff;
+  --focus: #694ce6;
+  --mint: #087b63;
+  --gold: #ab6300;
+  --shadow: 0 5px 18px #37398407;
+}
+[hidden] {
+  display: none !important;
+}
+body,
+h1,
+h2,
+h3,
+p,
+pre {
+  margin: 0;
+}
+body {
+  padding-left: var(--rail);
+}
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+  min-width: 0;
+}
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  border-radius: 10px;
+  transition:
+    color 0.17s,
+    background 0.17s,
+    border-color 0.17s,
+    transform 0.17s;
+  padding: 0 14px;
+  white-space: nowrap;
+}
+button:hover {
+  background: var(--hover);
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.48;
+}
+button:active:not(:disabled) {
+  transform: scale(0.975);
+}
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+h1:focus {
+  outline: none;
+}
+code,
+pre,
+kbd,
+.num {
+  font-family: var(--mono);
+}
+pre,
+code {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+svg.ic {
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke: currentColor;
+  fill: none;
+  flex: none;
+}
+i {
+  display: inline-flex;
+  flex: none;
+  font-style: normal;
+  align-items: center;
+  justify-content: center;
+}
+.icon {
+  color: var(--soft);
+  background: transparent;
+  width: 40px;
+  min-width: 40px;
+  height: 40px;
+  min-height: 40px;
+  padding: 0;
+}
+.icon:hover {
+  color: var(--text);
+}
+.primary,
+.outline {
+  min-height: 44px;
+  font-weight: 600;
+  font-size: 14px;
+}
+.primary {
+  color: #fff;
+  background: linear-gradient(135deg, #805ef5, #6948df);
+  box-shadow:
+    inset 0 1px 1px #ffffff30,
+    0 3px 12px #542beb1a;
+}
+.primary:hover {
+  background: #7856ed;
+  box-shadow: 0 4px 16px #7146ff44;
+}
+.primary .ic {
+  width: 18px;
+}
+.outline {
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+.full {
+  width: 100%;
+  margin-top: 14px;
+}
+.onlyMobile {
+  display: none;
+}
+#sidebar {
+  width: var(--rail);
+  background: var(--side);
+  border-right: 1px solid var(--line);
+  position: fixed;
+  inset: 0 auto 0 0;
+  display: flex;
+  flex-direction: column;
+  padding: 26px 16px 20px;
+  overflow: auto;
+  z-index: 10;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font:
+    750 22px/1 'Segoe UI',
+    system-ui,
+    sans-serif;
+  letter-spacing: 0.04em;
+  padding-left: 10px;
+}
+.logo {
+  background: linear-gradient(135deg, #9c83ff, #643ad9);
+  border-radius: 11px;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  box-shadow:
+    inset 0 1px 1px #ffffff85,
+    0 3px 18px #6c45ff3b;
+  color: #fff;
+}
+.logo .ic {
+  width: 25px;
+  height: 25px;
+  stroke-width: 2.6;
+}
+.brand small {
+  color: var(--purple);
+  font: 600 11px var(--mono);
+  letter-spacing: 0;
+  background: var(--active);
+  padding: 4px 6px;
+  border-radius: 5px;
+  margin-left: -5px;
+}
+.sectionTitle {
+  color: var(--weak);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  margin: 38px 0 13px 15px;
+}
+.nav {
+  width: 100%;
+  justify-content: flex-start;
+  gap: 14px;
+  padding: 0 15px;
+  font-size: 15px;
+  font-weight: 500;
+  height: 48px;
+  margin-bottom: 4px;
+  color: var(--soft);
+  border: 1px solid transparent;
+}
+.nav:hover {
+  color: var(--text);
+}
+.nav.active {
+  color: var(--purple);
+  background: var(--active);
+  font-weight: 650;
+  border-color: color-mix(in srgb, var(--purple) 13%, transparent);
+}
+.nav.active .ic {
+  stroke-width: 2.1;
+}
+.num {
+  font-size: 12px;
+  padding: 1px 7px;
+  margin-left: auto;
+  border-radius: 6px;
+  background: var(--code);
+  color: var(--soft);
+}
+.sidefoot {
+  margin-top: auto;
+  padding: 46px 5px 0;
+}
+.sideNote {
+  display: grid;
+  grid-template-columns: 18px 1fr;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  padding: 15px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: 12px;
+}
+.sideNote .ic {
+  width: 18px;
+  color: var(--purple);
+}
+.sideNote span {
+  grid-column: 1/-1;
+  line-height: 1.9;
+  color: var(--soft);
+}
+kbd {
+  font-size: 12px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--raised);
+  color: var(--soft);
+  padding: 2px 5px;
+  display: inline-block;
+  line-height: 1.3;
+}
+.status {
+  display: flex;
+  align-items: center;
+  color: var(--soft);
+  font-size: 12px;
+  gap: 9px;
+  margin: 24px 6px 3px;
+}
+.status b {
+  display: block;
+  border-radius: 50%;
+  width: 7px;
+  height: 7px;
+  background: var(--mint);
+  box-shadow: 0 0 0 4px #46d4ac13;
+}
+.status small {
+  margin-left: auto;
+  font: 12px var(--mono);
+  color: var(--weak);
+}
+main {
+  max-width: 1270px;
+  margin: auto;
+  padding: 0 clamp(24px, 3.1vw, 48px) 16px;
+}
+header,
+.title,
+.search,
+.sectionHead,
+.tools,
+.startup,
+.codebox,
+.examples,
+.actions,
+footer,
+footer > span,
+.dialogHead,
+.step {
+  display: flex;
+  align-items: center;
+}
+header {
+  gap: 14px;
+  min-height: 94px;
+}
+.title {
+  margin-right: auto;
+  gap: 10px;
+}
+.title h1 {
+  font-size: 25px;
+  font-weight: 690;
+  letter-spacing: 0.02em;
+}
+.search {
+  gap: 10px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  min-width: 0;
+  width: clamp(225px, 25vw, 352px);
+  color: var(--weak);
+  padding: 0 12px 0 14px;
+  height: 44px;
+}
+.search:focus-within,
+.field:focus-within,
+textarea:focus {
+  border-color: var(--focus);
+  box-shadow: 0 0 0 3px #8869ff1c;
+  outline: none;
+}
+.search input,
+.field input {
+  width: 100%;
+  border: none;
+  background: none;
+  outline: none;
+  font-size: 14px;
+  padding: 0;
+  color: var(--text);
+}
+input::placeholder,
+textarea::placeholder {
+  color: var(--weak);
+  opacity: 1;
+}
+.search kbd {
+  min-width: 21px;
+  text-align: center;
+}
+.search .ic {
+  width: 18px;
+}
+.theme,
+.mode {
+  border: 1px solid var(--line);
+  background: var(--panel);
+  width: 44px;
+  height: 44px;
+}
+.hero {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 20px;
+  background:
+    radial-gradient(ellipse 45% 160% at 78% 40%, #423087 0%, transparent 85%),
+    linear-gradient(112deg, #1c1934 2%, #242047 53%, #171834 95%);
+  color: #faf9ff;
+  border: 1px solid #484171;
+  box-shadow: var(--shadow);
+}
+.heroBody {
+  position: relative;
+  z-index: 2;
+  padding: 26px 32px 22px;
+  max-width: 62%;
+  pointer-events: none;
+}
+.heroBody button,
+.heroBody code,
+.heroBody p {
+  pointer-events: auto;
+}
+.eyebrow,
+.lead small {
+  font: 600 12px/1.4 var(--mono);
+  letter-spacing: 0.13em;
+  color: #c7b6ff;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.dash {
+  width: 21px;
+  height: 2px;
+  border-radius: 2px;
+  background: #a08cff;
+}
+.eyebrow b {
+  font:
+    500 13px 'Microsoft YaHei',
+    system-ui,
+    sans-serif;
+  letter-spacing: 0.05em;
+}
+.hero h2 {
+  font-size: clamp(26px, 2.4vw, 34px);
+  font-weight: 700;
+  line-height: 1.33;
+  margin: 11px 0 7px;
+  letter-spacing: 0.02em;
+}
+.hero p {
+  font-size: 14px;
+  line-height: 1.7;
+  color: #d3cee8;
+}
+.visual {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: 50%;
+  z-index: 0;
+  pointer-events: none;
+}
+.visual > svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.startup {
+  margin-top: 17px;
+  border-radius: 11px;
+  border: 1px solid #564d82;
+  background: #0e1025db;
+  max-width: 420px;
+  padding: 5px 6px 5px 16px;
+  gap: 13px;
+  min-height: 54px;
+}
+.startup > span {
+  font: 600 18px var(--mono);
+  color: #9a86ff;
+}
+.startup code {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+#copyStart {
+  background: #c9bdff;
+  color: #23174c;
+  margin-left: auto;
+  font-size: 14px;
+  font-weight: 650;
+  min-height: 40px;
+  border-radius: 7px;
+}
+#copyStart:hover {
+  background: #e1d9ff;
+}
+#copyStart .ic {
+  width: 16px;
+  stroke-width: 2;
+}
+#heroHint {
+  color: #c6c1db;
+  font-size: 13px;
+  margin-top: 9px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+#heroHint code {
+  color: #f3edff;
+}
+.textOnly {
+  font-size: 13px;
+  padding: 0 4px;
+  min-height: 28px;
+  gap: 2px;
+  color: var(--purple);
+  background: transparent;
+}
+.textOnly .ic {
+  width: 15px;
+}
+.textOnly:hover {
+  text-decoration: underline;
+  background: none;
+}
+#helpLink {
+  color: #d4caff;
+  margin-left: 4px;
+}
+.sectionHead {
+  justify-content: space-between;
+  margin: 24px 0 18px;
+  gap: 14px;
+}
+#cats {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#cats button {
+  font-size: 14px;
+  color: var(--soft);
+  font-weight: 500;
+  min-height: 38px;
+  padding: 0 15px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+}
+#cats button.active {
+  background: var(--active);
+  color: var(--purple);
+  border-color: color-mix(in srgb, var(--purple) 25%, transparent);
+  font-weight: 650;
+}
+.tools {
+  gap: 12px;
+  margin-left: auto;
+}
+.mode {
+  width: 38px;
+  height: 38px;
+  min-height: 38px;
+  min-width: 38px;
+  border-radius: 9px;
+}
+.mode .ic {
+  width: 18px;
+}
+#total {
+  color: var(--weak);
+  font-size: 13px;
+  white-space: nowrap;
+}
+#clearRecent {
+  min-height: 36px;
+  font-size: 13px;
+}
+#grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.card,
+.box,
+.tutorialCard,
+details,
+.templateCard,
+.lead {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  box-shadow: var(--shadow);
+}
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding: 17px 18px 16px;
+  transition:
+    background 0.18s,
+    border-color 0.18s,
+    transform 0.18s;
+  min-width: 0;
+}
+.card:hover {
+  border-color: color-mix(in srgb, var(--purple) 42%, var(--line));
+  transform: translateY(-2px);
+}
+.cardHead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.card h3 {
+  font-size: 16px;
+  font-weight: 640;
+  line-height: 1.4;
+}
+.cardLink {
+  font-size: inherit;
+  color: inherit;
+  font-weight: inherit;
+  text-align: left;
+  min-height: 38px;
+  padding: 0;
+  white-space: normal;
+  line-height: 1.45;
+}
+.cardLink:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 15px;
+}
+.cardLink:hover {
+  background: transparent;
+  color: var(--purple);
+}
+.cardLink:active:not(:disabled) {
+  transform: none;
+}
+.tile {
+  width: 37px;
+  height: 37px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 11px;
+  color: var(--hue);
+  background: color-mix(in srgb, var(--hue) 12%, transparent);
+}
+.tile .ic {
+  width: 21px;
+  height: 21px;
+}
+.t0 {
+  --hue: #b09bff;
+}
+.t1 {
+  --hue: #65dab5;
+}
+.t2 {
+  --hue: #72b5fe;
+}
+.t3 {
+  --hue: #ffbc78;
+}
+.t4 {
+  --hue: #f698cb;
+}
+.t5 {
+  --hue: #60d2e8;
+}
+[data-theme='light'] .tile {
+  color: color-mix(in srgb, var(--hue) 54%, #151941);
+  background: color-mix(in srgb, var(--hue) 19%, transparent);
+}
+.card p {
+  color: var(--soft);
+  font-size: 14px;
+  line-height: 1.55;
+  flex: 1;
+}
+.star {
+  margin: -5px -7px -5px auto;
+  position: relative;
+  z-index: 1;
+  color: var(--weak);
+}
+.star .ic {
+  width: 18px;
+  height: 18px;
+}
+.star:hover,
+.star[aria-pressed='true'],
+#keep.on {
+  color: var(--gold);
+}
+.star[aria-pressed='true'] .ic,
+#keep.on .ic {
+  fill: currentColor;
+}
+.codebox {
+  background: var(--code);
+  border-radius: 9px;
+  padding: 3px 4px 3px 13px;
+  min-height: 44px;
+  gap: 7px;
+  min-width: 0;
+}
+.card .codebox {
+  margin-top: 3px;
+  position: relative;
+  z-index: 1;
+}
+.codebox code {
+  font-size: 14px;
+  color: var(--text);
+  line-height: 1.55;
+  padding: 4px 0;
+  min-width: 0;
+  cursor: text;
+  user-select: all;
+}
+.card .codebox:before {
+  content: '$';
+  color: var(--purple);
+  font: 600 14px var(--mono);
+}
+.codebox .icon {
+  margin-left: auto;
+  border-radius: 7px;
+  width: 37px;
+  min-width: 37px;
+  height: 37px;
+  min-height: 37px;
+}
+.codebox .icon:hover {
+  color: var(--purple);
+}
+.codebox .ic {
+  width: 17px;
+  height: 17px;
+}
+.quick {
+  position: relative;
+  z-index: 1;
+  color: var(--mint);
+  font-size: 12px;
+  min-height: 34px;
+  margin-left: auto;
+  padding: 0 6px;
+}
+.quick + .icon {
+  margin-left: 0;
+}
+#grid.list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.list .card {
+  display: grid;
+  grid-template-columns: minmax(165px, 0.9fr) minmax(150px, 1.2fr) minmax(220px, 1.25fr);
+  align-items: center;
+  gap: 20px;
+  padding: 11px 18px;
+}
+.list .card .codebox {
+  margin: 0;
+}
+.list .card:hover {
+  transform: none;
+}
+#empty {
+  text-align: center;
+  padding: 64px 24px;
+}
+.box {
+  padding: 25px;
+}
+#empty i > .ic {
+  width: 38px;
+  height: 38px;
+  color: var(--purple);
+}
+#empty h2 {
+  font-size: 20px;
+  margin: 12px auto 5px;
+}
+#empty p {
+  font-size: 14px;
+  color: var(--soft);
+  margin-bottom: 20px;
+}
+footer {
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--weak);
+  margin: 32px 0 6px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+footer > span {
+  gap: 7px;
+}
+footer > span .ic {
+  width: 15px;
+}
+
+.page {
+  animation: appear 0.18s ease-out;
+}
+@keyframes appear {
+  from {
+    transform: translateY(4px);
+    opacity: 0.6;
+  }
+}
+.lead {
+  background: linear-gradient(116deg, var(--panel), var(--active));
+  padding: 28px;
+  margin-bottom: 22px;
+}
+.lead small {
+  color: var(--purple);
+}
+.lead h2 {
+  font-size: 26px;
+  margin: 7px 0;
+}
+.lead p,
+.modal p {
+  font-size: 15px;
+  color: var(--soft);
+  line-height: 1.8;
+}
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.editorBar,
+.barButtons,
+.entryHead,
+.rowTools,
+.entryBottom,
+.templateHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.editorBar,
+.entryHead,
+.entryBottom,
+.templateHead {
+  justify-content: space-between;
+}
+.editorBar {
+  margin-bottom: 16px;
+}
+.barButtons .outline {
+  font-size: 13px;
+  padding: 0 12px;
+  min-height: 40px;
+}
+.barButtons .ic,
+.outline .ic {
+  width: 17px;
+}
+.editors,
+.result,
+.templateSplit > * {
+  min-width: 0;
+}
+.entry {
+  padding: 20px;
+  position: relative;
+  margin-bottom: 16px;
+}
+.rowTools {
+  gap: 2px;
+  align-items: center;
+}
+.rowTools .icon {
+  min-width: 34px;
+  width: 34px;
+  height: 35px;
+  min-height: 35px;
+}
+.rowTools .ic {
+  width: 17px;
+}
+.rowTools .remove:hover {
+  color: #ff8c95;
+}
+.entryHead strong {
+  font-size: 15px;
+}
+.entryHead strong b,
+.step b {
+  margin-right: 9px;
+  padding: 4px 7px;
+  border-radius: 6px;
+  background: var(--active);
+  color: var(--purple);
+  font: 600 13px var(--mono);
+}
+.fieldrow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(100px, 30%);
+  gap: 12px;
+}
+.fieldrow > div {
+  min-width: 0;
+}
+label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  margin: 13px 0 7px;
+}
+.field,
+select,
+textarea {
+  border: 1px solid var(--line);
+  background: var(--code);
+  color: var(--text);
+  border-radius: 10px;
+  width: 100%;
+  padding: 10px 13px;
+  font: 15px/1.65 var(--mono);
+}
+.field {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.field span {
+  color: var(--purple);
+  font-size: 15px;
+}
+.field input {
+  font: inherit;
+}
+select {
+  height: 47px;
+  cursor: pointer;
+}
+textarea {
+  display: block;
+  resize: vertical;
+  min-height: 160px;
+  tab-size: 4;
+  white-space: pre;
+  overflow: auto;
+}
+.entryBottom {
+  margin-top: 8px;
+  color: var(--weak);
+  font-size: 12px;
+}
+.entryBottom button {
+  min-height: 32px;
+}
+.lineLabel {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: space-between;
+}
+.lineLabel small {
+  color: var(--weak);
+  font-weight: 400;
+}
+#problem,
+.err {
+  color: #ffaf92;
+  font-size: 14px;
+  margin-top: 10px;
+}
+[data-theme='light'] #problem,
+[data-theme='light'] .err {
+  color: #a23118;
+}
+.entry.bad {
+  border-color: #c17e58;
+}
+.addRow {
+  border-radius: 12px;
+  border: 1px dashed var(--focus);
+  width: 100%;
+  padding: 10px 0;
+  color: var(--purple);
+  font-size: 15px;
+  min-height: 50px;
+}
+.examples {
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: var(--soft);
+  margin-top: 16px;
+}
+.examples button {
+  background: var(--raised);
+  border: 1px solid var(--line);
+  font-size: 13px;
+  min-height: 36px;
+  padding: 0 9px;
+}
+.examples button:hover {
+  border-color: var(--purple);
+}
+.muted,
+.modal p.muted {
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--soft);
+}
+#persistHint {
+  margin: 16px 0 8px;
+}
+.box h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 18px;
+}
+.box h3 .ic {
+  color: var(--purple);
+}
+.result {
+  position: sticky;
+  top: 14px;
+  padding: 22px;
+}
+.step {
+  gap: 2px;
+  margin: 23px 0 7px;
+  font-weight: 600;
+}
+pre {
+  background: var(--code);
+  padding: 16px;
+  font: 14px/1.72 var(--mono);
+  border-radius: 10px;
+  overflow: auto;
+  user-select: text;
+  max-height: 340px;
+  tab-size: 4;
+}
+#create {
+  color: var(--mint);
+  margin-top: 13px;
+  max-height: 245px;
+}
+#runs .codebox,
+#sequence .codebox {
+  margin-top: 9px;
+}
+#runs {
+  max-height: 270px;
+  overflow: auto;
+}
+#sequence {
+  margin-top: 18px;
+}
+#sequence code {
+  color: var(--mint);
+}
+.warning {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  line-height: 1.8;
+  font-size: 14px;
+  color: var(--soft);
+  margin-top: 24px;
+}
+.warning .ic {
+  color: var(--mint);
+}
+.templateSplit {
+  grid-template-columns: minmax(200px, 0.65fr) minmax(0, 1.35fr);
+}
+.templateList {
+  display: grid;
+  gap: 10px;
+}
+.templateCard {
+  width: 100%;
+  justify-content: flex-start;
+  gap: 13px;
+  text-align: left;
+  min-height: 80px;
+  padding: 13px 17px;
+  white-space: normal;
+}
+.templateCard.active {
+  background: var(--active);
+  border-color: var(--purple);
+}
+.templateCard strong {
+  display: block;
+  font-size: 15px;
+}
+.templateCard small {
+  display: block;
+  font-size: 12px;
+  color: var(--soft);
+  margin-top: 3px;
+}
+#demo h2 {
+  font-size: 22px;
+}
+#demo pre {
+  margin: 14px 0;
+}
+#demo .codebox {
+  margin-top: 12px;
+}
+#tutorial {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.tutorialCard {
+  padding: 22px;
+}
+.tutorialCard p {
+  font-size: 14px;
+  color: var(--soft);
+  margin: 10px 0 14px;
+  line-height: 1.8;
+}
+.tutorialCard .step {
+  margin: 0;
+}
+.tutorialCard .step b {
+  font-size: 15px;
+}
+.faqtitle {
+  margin: 28px 0 14px;
+}
+details {
+  margin: 10px 0;
+  border-radius: 11px;
+  overflow: hidden;
+}
+summary {
+  font-weight: 600;
+  cursor: pointer;
+  padding: 16px 21px;
+  font-size: 15px;
+}
+details p {
+  margin: 0 21px 19px;
+  font-size: 14px;
+  line-height: 1.85;
+  color: var(--soft);
+}
+summary:hover {
+  background: var(--raised);
+}
+details[open] summary {
+  color: var(--purple);
+  background: var(--panel);
+}
+dialog {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  color: var(--text);
+  border-radius: 20px;
+  max-height: 90dvh;
+  max-width: min(560px, calc(100vw - 26px));
+  width: 100%;
+  box-shadow: 0 30px 128px #05061775;
+  padding: 0;
+  overscroll-behavior: contain;
+}
+dialog::backdrop {
+  background: #04040ccc;
+  backdrop-filter: blur(4px);
+}
+.modal {
+  padding: 25px;
+}
+.dialogHead {
+  gap: 12px;
+}
+.modal h2 {
+  font-size: 21px;
+}
+.modal p {
+  margin: 14px 0;
+}
+.dialogHead .icon {
+  margin-left: auto;
+}
+.modal .codebox {
+  border: 1px solid var(--line);
+  padding: 6px 7px 6px 15px;
+}
+.modal .codebox code {
+  color: var(--purple);
+  font-size: 16px;
+}
+.actions {
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 22px;
+  flex-wrap: wrap;
+}
+.actions .outline {
+  margin-right: auto;
+}
+#readResult h3 {
+  font-size: 14px;
+  margin: 17px 0 8px;
+}
+#output {
+  font-size: 13px;
+  color: var(--mint);
+  max-height: 35vh;
+}
+#toast {
+  position: fixed;
+  z-index: 100;
+  left: 50%;
+  bottom: 25px;
+  translate: -50% 0;
+  max-width: 92vw;
+  background: #282942;
+  color: #fff;
+  border: 1px solid #514e77;
+  box-shadow: 0 8px 32px #08091950;
+  border-radius: 11px;
+  padding: 12px 18px;
+  font-size: 14px;
+  width: max-content;
+  pointer-events: none;
+  animation: appear 0.15s;
+}
+#veil {
+  position: fixed;
+  inset: 0;
+  z-index: 8;
+  background: #090a14b0;
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+}
+@media (min-width: 1550px) {
+  main {
+    padding: 0 36px 16px;
+  }
+  .heroBody {
+    padding: 34px 40px 30px;
+  }
+  .card {
+    padding: 21px;
+  }
+  .hero h2 {
+    font-size: 35px;
+  }
+  .card p {
+    font-size: 15px;
+  }
+  #grid {
+    gap: 20px;
+  }
+}
+@media (max-width: 1220px) {
+  :root {
+    --rail: 195px;
+  }
+  #sidebar {
+    padding: 26px 12px 20px;
+  }
+  .brand {
+    padding-left: 8px;
+    gap: 9px;
+    font-size: 20px;
+  }
+  .sideNote {
+    padding: 13px;
+  }
+  .heroBody {
+    max-width: 67%;
+  }
+  #grid {
+    gap: 12px;
+  }
+  .card {
+    padding: 15px 14px;
+  }
+  .cardHead {
+    gap: 9px;
+  }
+  .card h3 {
+    font-size: 15px;
+  }
+  .card p {
+    font-size: 13px;
+  }
+  .tile {
+    width: 34px;
+    height: 34px;
+  }
+  #cats button {
+    padding: 0 12px;
+  }
+  .sectionHead {
+    gap: 8px;
+  }
+  #cats {
+    gap: 3px;
+  }
+  .tools {
+    gap: 7px;
+  }
+  .heroBody {
+    padding: 23px 25px;
+  }
+  .visual {
+    width: 46%;
+  }
+  .hero p {
+    max-width: 94%;
+  }
+  .box {
+    padding: 18px;
+  }
+}
+@media (max-width: 1080px) {
+  #grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .card p {
+    font-size: 14px;
+  }
+  .card {
+    padding: 16px;
+  }
+  .card h3 {
+    font-size: 16px;
+  }
+  .title h1 {
+    font-size: 22px;
+  }
+  header {
+    gap: 10px;
+    min-height: 82px;
+  }
+  .visual {
+    right: -4%;
+    width: 48%;
+  }
+  .heroBody {
+    max-width: 68%;
+  }
+  .startup {
+    max-width: 370px;
+  }
+  .list .card {
+    grid-template-columns: minmax(150px, 1fr) minmax(190px, 1fr);
+    gap: 5px 14px;
+  }
+  .list .card p {
+    grid-row: 2;
+  }
+  .list .card .codebox {
+    grid-column: 2;
+    grid-row: 1/3;
+  }
+  .entryHead strong {
+    font-size: 14px;
+  }
+  #tutorial {
+    grid-template-columns: 1fr;
+  }
+  .tutorialCard {
+    padding: 18px;
+  }
+  .sectionHead {
+    flex-wrap: wrap;
+  }
+  .sectionHead .tools {
+    align-self: flex-start;
+  }
+  .editorBar .outline {
+    padding: 0 9px;
+  }
+  .actions {
+    gap: 7px;
+  }
+  .tip {
+    display: none;
+  }
+}
+@media (max-width: 920px) {
+  body {
+    padding-left: 0;
+  }
+  .onlyMobile {
+    display: inline-flex;
+  }
+  #sidebar {
+    visibility: hidden;
+    transform: translateX(-100%);
+    width: 240px;
+    transition: 0.2s;
+    padding: 24px 15px;
+  }
+  body.open #sidebar {
+    visibility: visible;
+    transform: none;
+  }
+  .brand .icon {
+    margin-left: auto;
+  }
+  main {
+    padding: 0 22px 12px;
+  }
+  .search {
+    width: min(290px, 32vw);
+  }
+  .title {
+    gap: 5px;
+    margin-left: -8px;
+  }
+  .visual {
+    width: 45%;
+    right: -1%;
+  }
+  .heroBody {
+    max-width: 68%;
+  }
+  #cats button {
+    padding: 0 11px;
+  }
+  .entry {
+    padding: 16px;
+  }
+}
+@media (max-width: 760px) {
+  .split {
+    grid-template-columns: 1fr;
+  }
+  .result {
+    position: static;
+  }
+  .templateList {
+    grid-template-columns: 1fr 1fr;
+  }
+  .visual {
+    width: 50%;
+    right: -6%;
+  }
+  .heroBody {
+    max-width: 74%;
+    padding: 23px;
+  }
+  .hero p {
+    max-width: 85%;
+  }
+  .startup {
+    max-width: 335px;
+  }
+  .sectionHead {
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+  .sectionHead #cats {
+    flex: 1;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    padding-bottom: 4px;
+  }
+  #cats button {
+    padding: 0 12px;
+  }
+  .tools #total {
+    display: none;
+  }
+  .sectionHead {
+    margin: 20px 0 12px;
+  }
+  .card {
+    padding: 14px;
+  }
+  .card p {
+    font-size: 13px;
+  }
+  .createBtn {
+    padding: 0 12px;
+  }
+  .title h1 {
+    font-size: 21px;
+  }
+  header {
+    gap: 8px;
+  }
+  .search {
+    flex: 1;
+    margin-left: 8px;
+    min-width: 150px;
+  }
+  .lead {
+    padding: 20px;
+  }
+  .lead h2 {
+    font-size: 23px;
+  }
+}
+@media (max-width: 650px) {
+  main {
+    padding: 0 15px 14px;
+  }
+  header {
+    padding: 12px 0 15px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .search {
+    order: 5;
+    flex: 1 1 100%;
+    width: 100%;
+    margin: 0;
+  }
+  .heroBody {
+    width: 100%;
+    max-width: none;
+    padding: 20px;
+  }
+  .visual {
+    height: 164px;
+    width: 230px;
+    top: -6px;
+    right: -28px;
+  }
+  .hero h2 {
+    font-size: 24px;
+  }
+  .hero p {
+    max-width: 65%;
+    font-size: 13px;
+  }
+  .startup {
+    max-width: none;
+  }
+  .list .card {
+    padding: 12px;
+  }
+  .cardHead {
+    gap: 9px;
+  }
+  .card h3 {
+    font-size: 15px;
+  }
+  #helpLink {
+    margin-left: 0;
+  }
+  .theme,
+  .primary.createBtn {
+    min-height: 40px;
+    height: 40px;
+  }
+  .theme {
+    width: 40px;
+  }
+  .codebox code {
+    font-size: 13px;
+  }
+  .templateCard {
+    padding: 12px;
+  }
+  .entryHead {
+    gap: 2px;
+  }
+  .hero #heroHint {
+    font-size: 12px;
+  }
+  .barButtons {
+    flex-wrap: wrap;
+  }
+  .editorBar .outline {
+    font-size: 12px;
+    gap: 5px;
+  }
+  .list .card {
+    grid-template-columns: minmax(140px, 1fr) minmax(0, 1fr);
+  }
+  .list .card p {
+    font-size: 13px;
+  }
+  .card .codebox {
+    padding-left: 9px;
+  }
+  .card .codebox:before {
+    display: none;
+  }
+}
+@media (max-width: 535px) {
+  #grid {
+    grid-template-columns: 1fr;
+  }
+  .card {
+    padding: 16px;
+  }
+  .hero h2 {
+    font-size: 22px;
+  }
+  .visual {
+    width: 190px;
+    height: 150px;
+    right: -30px;
+    opacity: 0.84;
+  }
+  .card h3 {
+    font-size: 16px;
+  }
+  .hero p {
+    max-width: 70%;
+  }
+  .hero h2 {
+    max-width: 78%;
+  }
+  .startup {
+    padding-left: 12px;
+    gap: 8px;
+  }
+  .startup code {
+    font-size: 15px;
+  }
+  #copyStart {
+    font-size: 13px;
+    padding: 0 10px;
+  }
+  #heroHint {
+    line-height: 1.7;
+  }
+  .list .card p {
+    display: none;
+  }
+  .list .card {
+    grid-template-columns: 1fr;
+    gap: 5px;
+  }
+  .list .card .codebox {
+    grid-column: auto;
+    grid-row: auto;
+  }
+  .list .tile {
+    width: 29px;
+    height: 29px;
+  }
+  .list .cardLink {
+    min-height: 31px;
+  }
+  .card .codebox:before {
+    display: block;
+  }
+  .card p {
+    font-size: 14px;
+  }
+  .modal {
+    padding: 18px;
+  }
+  .actions button {
+    font-size: 13px;
+    padding: 0 9px;
+  }
+  .templateList {
+    grid-template-columns: 1fr;
+  }
+  .templateCard {
+    min-height: 58px;
+  }
+  .entryHead strong {
+    font-size: 14px;
+  }
+  .editorBar {
+    gap: 12px;
+  }
+  #clearRecent {
+    font-size: 12px;
+  }
+  .rowTools {
+    gap: 0;
+  }
+  .codebox {
+    gap: 6px;
+  }
+  .tools {
+    gap: 4px;
+  }
+  .barButtons {
+    gap: 5px;
+  }
+  footer {
+    font-size: 12px;
+  }
+  .hero #heroHint {
+    gap: 2px;
+  }
+}
+@media (max-width: 395px) {
+  .visual {
+    width: 155px;
+    right: -26px;
+    top: 0;
+    opacity: 0.68;
+  }
+  .hero h2 {
+    max-width: none;
+    font-size: 20px;
+  }
+  .hero p {
+    max-width: 71%;
+  }
+  .heroBody {
+    padding: 17px;
+  }
+  .title h1 {
+    font-size: 19px;
+  }
+  header {
+    gap: 6px;
+  }
+  .primary.createBtn {
+    font-size: 13px;
+    padding: 0 9px;
+    gap: 4px;
+  }
+  .hero .startup > span {
+    display: none;
+  }
+  #copyStart {
+    padding: 0 8px;
+  }
+  .card .codebox {
+    padding-left: 12px;
+  }
+  .rowTools .icon {
+    width: 32px;
+    min-width: 32px;
+  }
+  .barButtons .ic {
+    display: none;
+  }
+  .entry {
+    padding: 14px;
+  }
+  .entryHead strong {
+    font-size: 13px;
+  }
+  .actions .outline {
+    margin-right: 0;
+  }
+  .actions {
+    justify-content: flex-start;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.copyBuffer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 4px;
+  height: 4px;
+  opacity: 0;
+  padding: 0;
+}
+.oneSave .ic {
+  height: 15px;
+  width: 15px;
+}
+.entry .err {
+  margin-top: 5px;
+}
+.entry:last-child {
+  margin-bottom: 16px;
+}
+.entry textarea {
+  tab-size: 4;
+}
+.entry .lineLabel {
+  margin-top: 14px;
+}
+.entryHead {
+  margin-bottom: 14px;
+}
+#demo .actions {
+  margin: 15px 0 22px;
+}
+#demo .muted {
+  margin: 12px 0 8px;
+}
+#demo .codebox code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+.result .codebox code {
+  overflow-wrap: anywhere;
+}
+.barButtons,
+.entryHead,
+.entryBottom {
+  flex-wrap: wrap;
+}
+.codebox {
+  overflow-wrap: anywhere;
+}
+#help,
+#templates,
+#builder {
+  padding-bottom: 8px;
+}
+.templateHead h2 {
+  margin-right: 12px;
+}
+#searchbox[hidden] + .theme {
+  margin-left: auto;
+}
+#manualText {
+  min-height: 125px;
+}
+#manualClose {
+  margin-top: 15px;
+}
+@media (max-width: 920px) {
+  .title {
+    margin-right: auto;
+  }
+}
+@media (max-width: 470px) {
+  #demo .actions {
+    gap: 8px;
+  }
+  .oneSave {
+    font-size: 12px;
+  }
+  .field,
+  select,
+  textarea {
+    padding: 9px;
+  }
+  .box h3 {
+    font-size: 17px;
+  }
+}
+.editorShell {
+  position: relative;
+  display: flex;
+  background: var(--code);
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  isolation: isolate;
+}
+.editorShell:focus-within {
+  border-color: var(--focus);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 15%, transparent);
+}
+.editorShell textarea {
+  min-width: 0;
+  border: none;
+  padding: 10px 12px;
+  outline: none;
+  box-shadow: none;
+}
+.gutter {
+  overflow: hidden;
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  font: 15px/1.65 var(--mono);
+  padding: 10px 10px 10px 0;
+  user-select: none;
+  pointer-events: none;
+  color: var(--weak);
+  white-space: pre;
+  text-align: right;
+  width: 44px;
+  border-right: 1px solid var(--line);
+  opacity: 0.82;
+}
+.gutter:not([hidden]) + textarea {
+  margin-left: 44px;
+  width: calc(100% - 44px);
+}
+#jump {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  overflow-x: auto;
+  padding: 3px 1px;
+  scrollbar-width: thin;
+}
+#jump button {
+  border: 1px solid color-mix(in srgb, var(--purple) 23%, transparent);
+  min-height: 33px;
+  font: 13px var(--mono);
+  padding: 0 10px;
+  background: var(--active);
+  color: var(--purple);
+  border-radius: 8px;
+  flex: none;
+}
+#jump .jumpGo {
+  margin-left: auto;
+  font:
+    500 13px 'Segoe UI',
+    'Microsoft YaHei',
+    sans-serif;
+  gap: 5px;
+}
+#jump .ic {
+  width: 15px;
+  height: 15px;
+}
+#jump button:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+#builder .lead {
+  padding: 17px 21px 14px;
+  margin-bottom: 17px;
+}
+#builder .lead small {
+  display: none;
+}
+#builder .lead h2 {
+  margin: 0 0 3px;
+  font-size: 21px;
+}
+#builder .lead p {
+  font-size: 14px;
+  margin-bottom: 10px;
+}
+.entryHead {
+  margin-bottom: 0;
+}
+.fieldrow label {
+  margin-top: 8px;
+}
+.editorBar {
+  margin-bottom: 13px;
+}
+.result:focus {
+  outline: none;
+}
+@media (max-width: 760px) {
+  #builder .lead {
+    padding: 13px 14px 11px;
+    margin-bottom: 13px;
+  }
+  #builder .lead h2 {
+    display: none;
+  }
+  #builder .lead p {
+    font-size: 13px;
+    margin-bottom: 6px;
+  }
+  .editorBar {
+    margin-bottom: 12px;
+  }
+  .entry {
+    padding: 14px;
+  }
+  .editorShell textarea {
+    min-height: 146px;
+  }
+  .editorShell textarea,
+  .gutter {
+    font-size: 14px;
+  }
+  .gutter {
+    width: 34px;
+    padding-right: 7px;
+  }
+  .gutter:not([hidden]) + textarea {
+    margin-left: 34px;
+    width: calc(100% - 34px);
+  }
+  .entryHead .icon {
+    min-height: 32px;
+    height: 32px;
+  }
+  .lineLabel {
+    margin: 10px 0 6px;
+  }
+}
+@media (max-width: 390px) {
+  .gutter {
+    width: 27px;
+    padding-right: 5px;
+    font-size: 13px;
+  }
+  .gutter:not([hidden]) + textarea {
+    margin-left: 27px;
+    width: calc(100% - 27px);
+    padding-left: 8px;
+    font-size: 13px;
+  }
+}
+</style>
+</head>
+<body>
+<aside id="sidebar" aria-label="主导航">
+  <div class="brand"><span class="logo" data-i="terminal"></span>KTOOL<small>2.0</small><button class="icon onlyMobile" id="closeNav" aria-label="收起导航" data-i="close"></button></div>
+  <nav id="nav">
+    <p class="sectionTitle">工作台</p>
+    <button data-view="all" class="nav active"><i data-i="grid"></i>命令中心</button>
+    <button data-view="star" class="nav"><i data-i="star"></i>我的收藏<span id="starCount" class="num">0</span></button>
+    <button data-view="recent" class="nav"><i data-i="history"></i>最近使用</button>
+    <p class="sectionTitle">工具箱</p>
+    <button data-view="build" class="nav"><i data-i="magic"></i>快捷命令<span id="mineCount" class="num" hidden></span></button>
+    <button data-view="templates" class="nav"><i data-i="code"></i>脚本模板</button>
+    <button data-view="help" class="nav"><i data-i="book"></i>使用指南</button>
+  </nav>
+  <div class="sidefoot">
+    <div class="sideNote" id="tipBox"><i data-i="keyboard"></i><strong>键盘提示</strong><span>按 <kbd>/</kbd> 搜索，按 <kbd>Enter</kbd> 复制首条命令。</span></div>
+    <div class="status"><b></b><span id="statusLabel">离线可用</span><small>v2.0.0</small></div>
+  </div>
+</aside>
+<button id="veil" aria-label="关闭导航" hidden></button>
+<main>
+ <header>
+  <div class="title"><button class="icon onlyMobile" id="openNav" aria-label="展开导航" data-i="menu"></button><h1 id="heading" tabindex="-1">命令中心</h1></div>
+  <div class="search" id="searchbox"><i data-i="search"></i><input type="search" id="search" placeholder="搜索命令、功能或关键词" aria-label="搜索命令" autocomplete="off" spellcheck="false"><kbd>/</kbd></div>
+  <button class="icon theme" id="theme" aria-label="切换浅色主题" data-i="sun"></button>
+  <button class="primary createBtn" id="new"><i data-i="plus"></i>新建命令</button>
+ </header>
+ <section id="library">
+  <div class="hero" id="hero">
+   <div class="visual" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 510 274" fill="none">
+<defs>
+ <linearGradient id="edge"><stop stop-color="#a092ff"/><stop offset=".32" stop-color="#7256e1"/><stop offset=".65" stop-color="#4835b4"/><stop offset="1" stop-color="#ac93ff"/></linearGradient>
+ <linearGradient id="plane" x2=".78" y2=".96"><stop stop-color="#ab97ff"/><stop offset=".59" stop-color="#6f57ec"/><stop offset="1" stop-color="#4938b0"/></linearGradient>
+ <linearGradient id="face" x2=".62" y2="1"><stop stop-color="#443484"/><stop offset=".5" stop-color="#28205a"/><stop offset="1" stop-color="#191735"/></linearGradient>
+ <linearGradient id="rim" x2=".55" y2="1"><stop stop-color="#f7eeff"/><stop offset=".52" stop-color="#a997fe"/><stop offset="1" stop-color="#6f55e7"/></linearGradient>
+ <linearGradient id="light" x2="1" y2=".25"><stop stop-color="#c3b4ff"/><stop offset=".46" stop-color="#fff"/><stop offset="1" stop-color="#8e78ff"/></linearGradient>
+ <linearGradient id="trace"><stop stop-color="#9983fc" stop-opacity="0"/><stop offset=".5" stop-color="#a994ff"/><stop offset="1" stop-color="#937dff" stop-opacity=".22"/></linearGradient>
+ <radialGradient id="halo"><stop stop-color="#8e62fe" stop-opacity=".85"/><stop offset="1" stop-color="#7f53ff" stop-opacity="0"/></radialGradient>
+ <pattern id="lattice" width="66" height="32" patternUnits="userSpaceOnUse"><path d="M0 16 33 0 66 16 33 32Z" stroke="#beadff" opacity=".095" stroke-width=".8"/><circle cx="33" r="1.3" fill="#c7bbff" opacity=".25"/></pattern>
+ <filter id="glow" x="-.7" y="-.7" width="2.4" height="2.4"><feGaussianBlur stdDeviation="4"/></filter>
+ <g id="cube"><path d="m0 0 21 10v24L0 24Z" fill="#7c64ed"/><path d="M21 10 42 0v24L21 34Z" fill="#4f38b7"/><path d="m0 0 21-10L42 0 21 10Z" fill="#b9adff"/><path d="m0 0 21 10L42 0M21 10v24" stroke="#d9d0ff" opacity=".75"/></g>
+ <g id="spark" fill="#d9cdff"><path d="M0-7Q1 0 6 0 1 1 0 7-1 1-6 0-1-1 0-7Z"/></g>
+</defs>
+<path fill="url(#lattice)" d="M16 0h494v274H16z"/>
+<ellipse cx="257" cy="168" rx="212" ry="136" fill="url(#halo)"/>
+<g stroke="url(#trace)" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5">
+ <path d="m-8 213 80-40 52 25 92-45M5 234l76-37 48 23 70-34M58 274l84-41 19 9 60-29M476 21l-81 41 27 13-63 31M489 63l-60 30 15 8-92 45 88 43 77-37M376 183l44 22 30-15 68 34M240 215l102 49 42-20 64 31M188 0l-87 43 114 55"/>
+ <path d="m16 84 83 41 45-23 43 20M310 134l70-34M388 233l-64-29" stroke-dasharray="4 5"/>
+</g>
+<g fill="#c3b4ff"><circle cx="72" cy="173" r="3"/><circle cx="142" cy="233" r="3"/><circle cx="99" cy="125" r="2.5"/><circle cx="422" cy="75" r="3"/><circle cx="440" cy="189" r="3"/><circle cx="387" cy="234" r="3"/></g>
+<ellipse cx="262" cy="220" rx="140" ry="32" fill="#130f37" opacity=".75" filter="url(#glow)"/>
+<g stroke-linejoin="round">
+ <path d="m123 186 132-60 142 44v17q0 5-6 8l-122 59q-10 5-22 0l-118-53q-6-3-6-9Z" fill="#352579" stroke="#7355da"/>
+ <path d="m125 186 121 55q11 6 24 0l124-60" stroke="#9b88fd" stroke-width="3"/>
+ <path d="m124 181 119 53q14 7 26 2l127-61" stroke="#79e7f9" stroke-width="3" filter="url(#glow)"/>
+ <path d="m124 181 119 53q14 7 26 2l127-61" stroke="#b5f5ff" stroke-width="1.6"/>
+ <path d="M123 168v9q0 6 8 10l112 51q15 7 30 0l118-57q6-3 6-9v-11Z" fill="url(#edge)"/>
+ <path d="m129 160 120-56q11-5 22 0l120 52q12 6 0 12l-121 59q-11 5-23 0l-118-53q-13-7 0-14Z" fill="url(#plane)" stroke="url(#light)" stroke-width="2"/>
+ <path d="m149 167 105-50q6-3 13 0l106 46-113 54Z" fill="#4832b5" stroke="#ab92ff"/>
+ <path d="m289 206 71-34m-58 34 58-28" stroke="#a795ff" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="4 5"/>
+</g>
+<path d="m178 171 111 42 86-45-79-42Z" fill="#181042" opacity=".6" filter="url(#glow)"/>
+<g transform="matrix(.98 -.235 0 1 163 78)">
+ <rect x="-14" y="-10" width="203" height="135" rx="15" fill="url(#plane)" stroke="url(#rim)" stroke-width="2"/>
+ <path d="M-13 13 0 22v99l2 9-8-6q-7-5-7-10Z" fill="#6850cf"/>
+ <rect width="200" height="134" rx="14" fill="url(#face)" stroke="url(#rim)" stroke-width="2.5"/>
+ <path d="M1 30h198" stroke="#9885e6" opacity=".6"/>
+ <g transform="translate(17,15)"><circle r="4" fill="#fa96c8"/><circle cx="14" r="4" fill="#ffd887"/><circle cx="28" r="4" fill="#64eabb"/></g>
+ <path d="M155 16h26" stroke="#8675cd" stroke-linecap="round" stroke-width="4"/>
+ <g stroke-linecap="round" stroke-linejoin="round">
+  <path d="m26 61 23 21-23 20m32-1h28" stroke="#66f9cb" stroke-width="12" opacity=".55" filter="url(#glow)"/>
+  <path d="m26 61 23 21-23 20m32-1h28" stroke="#8effda" stroke-width="8"/>
+  <path d="M109 62h31m10 0h24M109 78h18m-18 31h31" stroke="#b49fff" stroke-width="5"/>
+  <path d="M136 78h19m-46 15h49" stroke="#7966c3" stroke-width="5"/>
+  <path d="M167 93h12m-30 16h16" stroke="#61d8d5" stroke-width="5"/>
+ </g>
+</g>
+<use href="#cube" transform="translate(91 82) scale(.82)"/><use href="#cube" transform="translate(413 122) scale(.68)"/><use href="#cube" transform="translate(164 229) scale(.4)"/>
+<g transform="translate(359 177)"><path d="m0 0 16-8 16 8-16 8" fill="#9bf9e2"/><path d="m0 0 16 8v18L0 18" fill="#55d6c3"/><path d="m32 0-16 8v18l16-8" fill="#3095aa"/></g>
+<use href="#spark" x="142" y="44"/><use href="#spark" x="394" y="89"/><use href="#spark" x="290" y="246"/><use href="#spark" x="72" y="139"/>
+</svg>
+</div>
+   <div class="heroBody">
+    <div class="eyebrow"><span class="dash"></span>KALI LIVE <span> / </span> <b id="heroTag">快速开始</b></div>
+    <h2 id="heroTitle">在终端启用 KTOOL</h2>
+    <p id="heroText">在 KTOOLS 文件夹中右键打开终端，粘贴下面的命令。</p>
+    <div class="startup"><span>$</span><code id="start">source ./go</code><button id="copyStart"><i data-i="copy"></i><span>复制命令</span></button></div>
+    <div id="heroHint">每个新终端启用一次，输入 <code>k</code> 打开菜单。<button class="textOnly" id="helpLink">查看步骤 <i data-i="arrow"></i></button></div>
+   </div>
+  </div>
+  <div class="sectionHead"><nav id="cats" aria-label="命令分组"></nav><div class="tools"><span id="total" aria-live="polite"></span><button class="icon mode" id="layout" aria-label="切换列表视图" data-i="list"></button><button class="outline" id="clearRecent" hidden>清空记录</button></div></div>
+  <div id="grid"></div>
+  <div id="empty" class="box" hidden><i data-i="search"></i><h2 id="emptyName"></h2><p id="emptyText"></p><button class="outline" id="resetSearch">返回命令中心</button></div>
+ </section>
+ <section id="builder" class="page" hidden>
+  <div class="lead"><small>SHORTCUTS</small><h2>编排快捷命令</h2><p>每条命令都能写多行。添加更多命令，可分别保存或整组复制。</p><div id="jump" aria-label="跳到命令"></div></div>
+  <div class="editorBar"><strong id="cmdCount">1 条命令</strong><div class="barButtons">
+   <button class="outline" id="importGroup"><i data-i="upload"></i>导入</button><input id="file" type="file" accept="application/json,.json" hidden>
+   <button class="outline" id="exportGroup"><i data-i="download"></i>导出方案</button>
+   <button class="outline" id="saveLocal"><i data-i="save"></i>保存到本页</button>
+  </div></div>
+  <div class="split">
+   <div class="editors"><div id="entries"></div>
+    <button class="addRow" id="append"><i data-i="plus"></i>再添加一条命令</button>
+    <div class="examples"><span>从示例添加</span><button data-preset="0">日期与空间</button><button data-preset="1">Python 问候</button><button data-preset="2">内存与进程</button></div>
+    <p class="muted" id="persistHint">只在你点击保存后记住这一组。导出方案可换到其他设备继续编辑。</p>
+    <button id="forget" class="textOnly" hidden>移除本页保存的方案</button>
+   </div>
+   <div class="box result" id="previewSteps" tabindex="-1">
+    <h3><i data-i="terminal"></i>终端预览</h3>
+    <div class="step"><b>1</b>保存到 Kali</div><p class="muted">在已启用 KTOOL 的普通终端粘贴整段，按回车保存。保存时不运行。</p>
+    <div id="problem" role="alert" hidden></div>
+    <pre id="create" tabindex="0"></pre><button class="primary full" id="copyCreate"><i data-i="copy"></i><span>复制保存命令</span></button>
+    <div class="step"><b>2</b>选择运行方式</div><p class="muted">确认保存成功后，单独运行，或按顺序执行。遇到失败会停止。</p>
+    <div id="runs"></div><div id="sequence"><span class="muted">顺序运行整组</span><div class="codebox"><code id="execute"></code><button class="icon" id="copyRun" data-i="copy" aria-label="复制整组运行命令"></button></div></div>
+   </div>
+  </div>
+  <p class="warning"><i data-i="shield"></i>请勿保存密码或密钥。工具盘不会覆盖同名脚本，修改已有程序请在终端用 k edit 脚本名。</p>
+ </section>
+ <section class="page" id="templates" hidden>
+   <div class="lead"><small>STARTER SCRIPTS</small><h2>从一个小程序开始</h2><p>从 Bash 和 Python 示例中挑选，加入快捷命令继续修改，或直接复制保存命令。</p></div>
+   <div class="split templateSplit"><div class="templateList" id="templateList"></div><div id="demo" class="box"></div></div>
+ </section>
+ <section class="page" id="help" hidden>
+   <div class="lead"><small>QUICK GUIDE</small><h2>如何在 Kali 中使用</h2><p>打开 KTOOLS 所在的工具盘，在文件夹空白处右键选择「在此打开终端」。</p></div>
+   <div id="tutorial"></div>
+   <h3 class="faqtitle">常见问题</h3><div class="faq" id="faq"></div>
+ </section>
+ <footer><span><i data-i="shield"></i><span id="footText">命令在本地生成，复制不会执行</span></span><button class="textOnly" id="guideBtn">使用指南 <i data-i="arrow"></i></button></footer>
+</main>
+<dialog id="detail" aria-labelledby="detailTitle"><div class="modal">
+ <div class="dialogHead"><span id="detailIcon" class="tile"></span><h2 id="detailTitle"></h2><button id="close" class="icon" data-i="close" aria-label="关闭详情"></button></div>
+ <p id="explainer"></p>
+ <div class="codebox"><code id="detailCode"></code><button id="detailCopy" class="icon" aria-label="复制这条命令" data-i="copy"></button></div>
+ <div id="readResult" hidden><h3>本机结果</h3><pre id="output" tabindex="0"></pre></div>
+ <p class="muted" id="detailHelp"></p>
+ <div class="actions"><button class="outline" id="keep"></button><button id="doCopy" class="primary">复制命令</button><button id="doRun" class="primary" hidden>查看结果</button></div>
+</div></dialog>
+<dialog id="manual"><div class="modal"><h2>手动复制</h2><p>浏览器未提供剪贴板权限。下面的文字已选中，请按 Ctrl + C 或长按复制。</p><textarea id="manualText" rows="4" readonly></textarea><button class="primary full" id="manualClose">完成</button></div></dialog>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<noscript>请使用支持 JavaScript 的浏览器打开，也可以直接阅读同目录下的「先读我.txt」。</noscript>
+<script>'use strict';
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const paths = {
+    terminal: 'm4 6 6 6-6 6m9 0h7',
+    grid: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+    star: 'm12 2 3.04 6.34 6.96 1-5.03 4.92 1.2 6.94L12 17.93 5.83 21.2l1.2-6.94L2 9.34l6.96-1Z',
+    history: 'M3 12a9 9 0 1 0 2-5.7L3 9m0-6v6h6m3-2v5l3 2',
+    magic: 'M4 20 2.5 18.5 15 6l3 3L5.5 21.5Zm7-10 3 3M6 2v5m-2.5-2.5h5M20 13v6m-3-3h6M19 1v4m-2-2h4',
+    code: 'm7 6-6 6 6 6m10-12 6 6-6 6M14 3 10 21',
+    book: 'M12 6C9 3 4 4 2 4v15c3-1 7-1 10 1 3-2 7-2 10-1V4c-2 0-7-1-10 2Zm0 0v14',
+    keyboard:
+      'M4 5h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V7q0-2 2-2ZM6 9h.1M10 9h.1M14 9h.1M18 9h.1M6 12h.1M10 12h.1M14 12h.1M18 12h.1M8 15h8',
+    search: 'M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0Zm-2 5.5 5 5',
+    moon: 'M21 13.2A9.2 9.2 0 1 1 10.8 3 7.4 7.4 0 0 0 21 13.2Z',
+    sun: 'M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0ZM12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4',
+    menu: 'M3 5h18M3 12h18M3 19h18',
+    close: 'm6 6 12 12M6 18 18 6',
+    plus: 'M4 12h16M12 4v16',
+    copy: 'M8 10q0-2 2-2h9q2 0 2 2v9q0 2-2 2h-9q-2 0-2-2ZM5 16q-2 0-2-2V5q0-2 2-2h9q2 0 2 2',
+    arrow: 'M4 12h16m-6-6 6 6-6 6',
+    list: 'M3 5h1m4 0h13M3 12h1m4 0h13M3 19h1m4 0h13',
+    upload: 'M12 16V3m-5 5 5-5 5 5M3 15v4q0 2 2 2h14q2 0 2-2v-4',
+    download: 'M12 3v13m-5-5 5 5 5-5M3 16v3q0 2 2 2h14q2 0 2-2v-3',
+    save: 'M5 3h11l5 5v11q0 2-2 2H5q-2 0-2-2V5q0-2 2-2ZM7 21v-8h10v8M8 3v5h7V3',
+    shield: 'M12 2c3 2 6 3 8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5c2 0 5-1 8-3Zm-4 10 3 3 5-6',
+    cpu: 'M5 5h14v14H5ZM9 9h6v6H9ZM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3',
+    wifi: 'M2 8a15 15 0 0 1 20 0M5 12a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 20h.01',
+    drive: 'M2 14 5 5q.4-1 2-1h10q1.6 0 2 1l3 9v4q0 2-2 2H4q-2 0-2-2Zm0 0h20M6 17h.1m3 0h.1',
+    usb: 'M12 17V2m-3 3 3-3 3 3M6 11v2l6 3m0-3 6-3V8m-2-3h4v3h-4zM8 9a2 2 0 1 1-4 0 2 2 0 0 1 4 0Zm6 11a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z',
+    folder: 'M2 6q0-2 2-2h6l2 3h8q2 0 2 2v9q0 2-2 2H4q-2 0-2-2Zm0 4h20',
+    power: 'M3 6h15q2 0 2 2v8q0 2-2 2H3q-2 0-2-2V8q0-2 2-2ZM23 10v4M12 8l-3 4h4l-3 4',
+    clock: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM12 6v6l4 2',
+    notes: 'M5 3h14q1 0 1 2v10l-6 6H5q-1 0-1-2V5q0-2 1-2Zm9 18v-6h6M8 8h8m-8 4h4',
+    activity: 'M2 12h5l3-9 4 18 3-9h5',
+    memory: 'M3 5h18v13h-8l-1 2-1-2H3ZM7 9v4m5-4v4m5-4v4M3 16h18',
+    edit: 'M14 5 19 10m-16 11 5-1L21 7q2-2 0-4t-4 0L4 16Z',
+    play: 'm6 3 15 9-15 9z',
+    check: 'm5 12 5 5L20 6',
+    down: 'M12 4v16m-7-7 7 7 7-7',
+    up: 'M12 20V4m-7 7 7-7 7 7',
+    trash: 'M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7',
+    eye: 'M2 12q10-16 20 0-10 16-20 0Zm13 0a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z',
+  };
+  function icon(key) {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('class', 'ic');
+    svg.setAttribute('aria-hidden', 'true');
+    const path = document.createElementNS(svg.namespaceURI, 'path');
+    path.setAttribute('d', paths[key] || paths.terminal);
+    svg.append(path);
+    return svg;
+  }
+  function el(tag, css, text) {
+    const n = document.createElement(tag);
+    if (css) n.className = css;
+    if (text !== undefined) n.textContent = text;
+    return n;
+  }
+  function button(text, css, handler, key) {
+    const b = el('button', css);
+    b.type = 'button';
+    if (key) b.append(icon(key));
+    if (text) b.append(text);
+    b.onclick = handler;
+    return b;
+  }
+  function tool(label, key, handler, css = '') {
+    const b = button('', 'icon ' + css, handler, key);
+    labelTool(b, label);
+    return b;
+  }
+  function labelTool(b, label) {
+    b.title = label;
+    b.setAttribute('aria-label', label);
+  }
+  function tile(key, tone) {
+    const t = el('span', 'tile t' + tone);
+    t.append(icon(key));
+    return t;
+  }
+  document.querySelectorAll('[data-i]').forEach((e) => e.append(icon(e.dataset.i)));
+  const prefix = 'ktool-v2:';
+  function get(k, fallback) {
+    try {
+      return JSON.parse(localStorage.getItem(prefix + k)) ?? fallback;
+    } catch {
+      return fallback;
+    }
+  }
+  function store(k, data) {
+    try {
+      if (data === null) localStorage.removeItem(prefix + k);
+      else localStorage.setItem(prefix + k, JSON.stringify(data));
+      return true;
+    } catch {
+      return false;
+    }
+  }
+  let toastTimer;
+  function toast(message) {
+    const t = $('toast');
+    (document.querySelector('dialog[open]') || document.body).append(t);
+    t.textContent = message;
+    t.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => (t.hidden = true), 2300);
+  }
+  let session = '';
+  if (location.protocol === 'http:' && location.hostname === '127.0.0.1') {
+    const match = location.hash.match(/^#kt=([A-Za-z0-9_-]{43})$/);
+    if (match) session = match[1];
+    try {
+      if (session) sessionStorage.setItem('ktSession', session);
+      else session = sessionStorage.getItem('ktSession') || '';
+    } catch {}
+    if (match) history.replaceState(null, '', '/');
+  }
+  const live = !!session;
+  async function copy(value, id, feedback = '已复制到剪贴板') {
+    if (!value) return;
+    let ok = false;
+    try {
+      await navigator.clipboard.writeText(value);
+      ok = true;
+    } catch {}
+    if (!ok) {
+      const holder = el('textarea', 'copyBuffer');
+      holder.value = value;
+      const prev = document.activeElement;
+      (document.querySelector('dialog[open]') || document.body).append(holder);
+      holder.focus({ preventScroll: true });
+      holder.select();
+      try {
+        ok = document.execCommand('copy');
+      } catch {}
+      holder.remove();
+      if (prev) prev.focus({ preventScroll: true });
+    }
+    if (!ok) {
+      $('manualText').value = value;
+      $('manual').showModal();
+      $('manualText').select();
+      return;
+    }
+    if (id) record(id);
+    toast(feedback);
+  }
+  $('manualClose').onclick = () => $('manual').close();
+  function codebox(value, id, query) {
+    const box = el('div', 'codebox');
+    box.append(el('code', '', value));
+    if (query) box.append(button('查看', 'quick', query));
+    box.append(tool('复制 ' + value, 'copy', () => copy(value, id)));
+    return box;
+  }
+  function theme(light) {
+    document.documentElement.dataset.theme = light ? 'light' : 'dark';
+    $('theme').replaceChildren(icon(light ? 'moon' : 'sun'));
+    labelTool($('theme'), light ? '切换深色主题' : '切换浅色主题');
+  }
+  theme(get('light', false) === true);
+  $('theme').onclick = () => {
+    const light = document.documentElement.dataset.theme !== 'light';
+    theme(light);
+    store('light', light);
+  };
+
+  // The live viewer only accepts these fixed, read-only lookups.
+  const queries = new Set('health sys ip disk usb space mem time power'.split(' '));
+  const groups = ['全部', '系统', '网络', '存储', '脚本', '笔记', '工具'];
+  const catalog = [
+    [
+      'health',
+      1,
+      'activity',
+      0,
+      '本机概览',
+      '查看核心数、可用内存和磁盘余量',
+      '适合开机后快速查看当前 Kali 环境的运行状态。',
+      '状态 健康 概况 overview',
+    ],
+    [
+      'ip',
+      2,
+      'wifi',
+      1,
+      '网络状态',
+      '查看本机 IP、网络接口和默认路由',
+      '只读取本机的网络设置。窗口版显示虚拟网卡的信息。',
+      '连接 地址 网卡 wifi net',
+    ],
+    [
+      'disk',
+      3,
+      'drive',
+      2,
+      '磁盘分区',
+      '列出设备、分区、容量和挂载位置',
+      '可用卷标找到工具盘。此命令只列出信息。',
+      '盘符 硬盘 lsblk',
+    ],
+    [
+      'sys',
+      1,
+      'cpu',
+      3,
+      '系统信息',
+      '查看系统版本、处理器和运行时间',
+      '同时列出 Python 版本、负载和内存统计。',
+      'CPU 内存 uptime',
+    ],
+    [
+      'usb',
+      3,
+      'usb',
+      4,
+      'USB 设备',
+      '查看已连接设备和工具盘剩余空间',
+      '窗口版看到的是虚拟设备。实体 U 盘和窗口版各自保存数据。',
+      'U盘 u 盘 设备 剩余',
+    ],
+    [
+      'list',
+      4,
+      'list',
+      5,
+      '我的脚本',
+      '列出可运行的脚本和对应短命令',
+      '先用 k show 名称 阅读文件，再用 k 名称 运行。',
+      '目录 文件 所有 程序',
+    ],
+    [
+      'note',
+      5,
+      'edit',
+      5,
+      '快速记笔记',
+      '在终端输入一条带时间的随手记',
+      '输入内容后回车，留空取消。笔记以明文保存在 notes/notes.txt。',
+      '写入 保存 记录',
+    ],
+    [
+      'notes',
+      5,
+      'notes',
+      0,
+      '最近笔记',
+      '读取最近保存的 20 条笔记',
+      '完整记录保存在工具目录的 notes 文件夹中。',
+      '历史 记录',
+    ],
+    [
+      'backup',
+      3,
+      'save',
+      1,
+      '备份脚本和笔记',
+      '打包成 ZIP 并检查压缩包是否可读',
+      '文件保存在 backups 目录中，没有加密。建议将备份另存到其他磁盘。',
+      '压缩 导出 保存',
+    ],
+    [
+      'save',
+      4,
+      'magic',
+      0,
+      '多行 Bash',
+      '将多行命令保存为一个快捷命令',
+      '输入后粘贴多行程序，最后单独输入 ::end 并回车。示例名 report 可以更改。',
+      '代码 多行 脚本 新建',
+      'k save report',
+    ],
+    [
+      'savepy',
+      4,
+      'code',
+      2,
+      '多行 Python',
+      '保存一段带缩进的 Python 程序',
+      '粘贴程序，单独一行输入 ::end 结束。已存在的文件不会被覆盖。',
+      '代码 脚本 多行 编写',
+      'k save demo py',
+    ],
+    [
+      'batch',
+      4,
+      'download',
+      1,
+      '批量保存',
+      '从一个 JSON 方案导入多条命令',
+      '在方案所在目录运行，文件名改为实际下载的名称。也可在快捷命令页一键复制整组。',
+      '导出 导入 多条 多行',
+      'k batch ktool-plan.json',
+    ],
+    [
+      'space',
+      3,
+      'drive',
+      3,
+      '可用空间',
+      '按文件系统列出已用和剩余容量',
+      '适合对比各挂载点的磁盘占用，过滤部分内存盘与只读系统镜像。',
+      'df disk 空间',
+    ],
+    [
+      'mem',
+      1,
+      'memory',
+      5,
+      '内存用量',
+      '查看可用内存、缓存和交换空间',
+      '关注 available 一列，表示目前可分配给程序的内存。',
+      'RAM free',
+    ],
+    [
+      'power',
+      1,
+      'power',
+      1,
+      '电池与供电',
+      '查看电量、充电状态和外接电源',
+      '需要系统报告电池信息。虚拟机里可能看不到宿主机电池。',
+      '充电 笔记本',
+    ],
+    [
+      'time',
+      1,
+      'clock',
+      0,
+      '日期与时区',
+      '显示本地日期、时间和时区偏移',
+      '时间来自当前 Kali 系统。',
+      '日期 时间 时钟',
+    ],
+    [
+      'find',
+      4,
+      'search',
+      3,
+      '查找脚本',
+      '按名字的一部分查找已保存的程序',
+      '运行后按提示输入关键词，也可直接输入 k find he。',
+      '搜索',
+    ],
+    [
+      'show',
+      4,
+      'eye',
+      1,
+      '查看源码',
+      '在运行前阅读脚本内容',
+      '把 hello 换成自己的脚本名。查看内容不会执行脚本。',
+      '代码 预览',
+      'k show hello',
+    ],
+    [
+      'edit',
+      4,
+      'edit',
+      4,
+      '修改脚本',
+      '在 nano 中编辑一个现有脚本',
+      '运行后选择脚本。按 Ctrl + O、回车写入，再按 Ctrl + X 退出。',
+      '更新 已有 编辑',
+    ],
+    [
+      'py',
+      4,
+      'code',
+      2,
+      '编写 Python',
+      '用 nano 新建或编辑 Python 文件',
+      'demo 是示例名称，保存后输入 k demo 运行。',
+      '编程 新建 编辑',
+      'k py demo',
+    ],
+    [
+      'sh',
+      4,
+      'terminal',
+      0,
+      '编写 Bash',
+      '用 nano 新建或编辑 Shell 文件',
+      'task 是示例名称，保存后输入 k task 运行。',
+      '编程 新建 编辑',
+      'k sh task',
+    ],
+    [
+      'add',
+      4,
+      'plus',
+      5,
+      '快速添加',
+      '按提示保存一条简短的 Bash 指令',
+      '输入 date 后回车保存，随后输入 k clock 查看时间。编写多行请使用 k save。',
+      '单行 旧版',
+      'k add clock',
+    ],
+    [
+      'run',
+      4,
+      'play',
+      1,
+      '运行脚本',
+      '从已有的程序里选择一个运行',
+      '输入名称即可，也能直接输入 k 名字。只运行已核对过的程序。',
+      '执行',
+    ],
+    [
+      'hello',
+      4,
+      'terminal',
+      3,
+      '问候示例',
+      '向 Python 示例传入一个名字',
+      'hello.py 会显示问候语和当前时间。可以把 Kali 换成喜欢的称呼。',
+      '你好 参数',
+      'k hello Kali',
+    ],
+    [
+      'now',
+      4,
+      'clock',
+      0,
+      '时间示例',
+      '用 Bash 打印当前时间和工作目录',
+      '用 k show now 查看示例代码。',
+      '日期 时间 工作目录',
+    ],
+    [
+      'count',
+      4,
+      'code',
+      4,
+      '字符统计',
+      '用 Python 统计字符和数字的个数',
+      '输入的文字包含空格时，请用引号包起来。',
+      'Python 字数 数字',
+      "k count 'Hello 123'",
+    ],
+    [
+      'ui',
+      6,
+      'grid',
+      0,
+      '图形命令中心',
+      '在浏览器里查看本机查询结果',
+      '在 Kali 中开启本地会话，按 Ctrl + C 结束。20 分钟没有查询会自动退出。',
+      '实时 界面 在线',
+    ],
+    [
+      'guide',
+      6,
+      'book',
+      1,
+      '离线命令卡',
+      '打开随工具盘附带的离线页面',
+      '可以浏览、复制命令，也可以编写多行脚本和导出方案。',
+      '手册 页面',
+    ],
+    [
+      'open',
+      6,
+      'folder',
+      3,
+      '打开工具目录',
+      '在文件管理器中打开工具文件夹',
+      '可以在这里找到脚本、笔记和备份。',
+      '目录 文件夹',
+    ],
+    [
+      'menu',
+      6,
+      'menu',
+      5,
+      '中文菜单',
+      '使用数字选择要执行的功能',
+      '输入 0 返回终端，再粘贴多行保存命令。',
+      '选择 菜单',
+      'k',
+    ],
+    [
+      'help',
+      6,
+      'book',
+      2,
+      '命令帮助',
+      '在终端查看用法和示例',
+      '包含快捷脚本、工具备份与查看系统状态的常用方法。',
+      '使用 帮助',
+    ],
+    [
+      'version',
+      6,
+      'terminal',
+      4,
+      '查看版本',
+      '确认当前终端使用的 KTOOL 版本',
+      '使用多行和批量功能时，请先确认工具盘是 2.0 或更高版本。',
+      '升级 版本',
+    ],
+  ].map(([id, cat, glyph, tone, title, desc, help, tags, cmd]) => ({
+    id,
+    cat,
+    glyph,
+    tone,
+    title,
+    desc,
+    help,
+    tags,
+    cmd: cmd || 'k ' + id,
+  }));
+  const byId = new Map(catalog.map((c) => [c.id, c]));
+  function readIds(k) {
+    const a = get(k, []);
+    return Array.isArray(a) ? [...new Set(a.filter((id) => byId.has(id)))] : [];
+  }
+  let starred = new Set(readIds('stars')),
+    recent = readIds('recent'),
+    list = get('list', false) === true;
+  let view = 'all',
+    cat = 0,
+    shown = [],
+    selected,
+    requestSeq = 0;
+  function record(id) {
+    if (!byId.has(id)) return;
+    recent = [id, ...recent.filter((i) => i !== id)].slice(0, 24);
+    store('recent', recent);
+    if (view === 'recent') draw();
+  }
+  function starButton(b, c, detail = false) {
+    const yes = starred.has(c.id);
+    b.setAttribute('aria-pressed', String(yes));
+    if (detail) {
+      b.replaceChildren(icon('star'), yes ? '已收藏' : '收藏');
+      b.classList.toggle('on', yes);
+    }
+    labelTool(b, (yes ? '取消收藏' : '收藏') + ' · ' + c.title);
+  }
+  function toggleStar(c) {
+    const yes = starred.has(c.id);
+    if (yes) starred.delete(c.id);
+    else starred.add(c.id);
+    const saved = store('stars', [...starred]);
+    draw();
+    if ($('detail').open) starButton($('keep'), c, true);
+    toast((yes ? '已取消收藏' : '已加入我的收藏') + (saved ? '' : ' · 仅本次有效'));
+  }
+  function card(c) {
+    const box = el('article', 'card'),
+      h = el('div', 'cardHead'),
+      title = el('h3');
+    const open = button(c.title, 'cardLink', () => detail(c));
+    open.setAttribute('aria-haspopup', 'dialog');
+    title.append(open);
+    const star = tool('收藏', 'star', () => toggleStar(c), 'star');
+    starButton(star, c);
+    h.append(tile(c.glyph, c.tone), title, star);
+    box.append(
+      h,
+      el('p', '', c.desc),
+      codebox(c.cmd, c.id, live && queries.has(c.id) ? () => detail(c, true) : null),
+    );
+    return box;
+  }
+  function draw() {
+    const q = $('search').value.trim().toLowerCase();
+    $('starCount').textContent = starred.size;
+    $('hero').hidden = view !== 'all' || !!q;
+    $('clearRecent').hidden = view !== 'recent' || !recent.length;
+    $('cats')
+      .querySelectorAll('button')
+      .forEach((b, i) => {
+        b.classList.toggle('active', i === cat);
+        b.setAttribute('aria-pressed', String(i === cat));
+      });
+    const pool =
+      view === 'star'
+        ? [...starred].map((i) => byId.get(i))
+        : view === 'recent'
+          ? recent.map((i) => byId.get(i))
+          : catalog;
+    shown = pool.filter(
+      (c) =>
+        (!cat || c.cat === cat) &&
+        q
+          .split(/\s+/)
+          .every((s) =>
+            [c.cmd, c.title, c.desc, c.tags, groups[c.cat]].join(' ').toLowerCase().includes(s),
+          ),
+    );
+    $('total').textContent = shown.length + ' 条命令';
+    $('grid').classList.toggle('list', list);
+    $('grid').replaceChildren(...shown.map(card));
+    $('empty').hidden = !!shown.length;
+    if (!shown.length) {
+      const blank = !pool.length;
+      $('emptyName').textContent = blank
+        ? view === 'star'
+          ? '还没有收藏'
+          : '还没有使用记录'
+        : '没有找到匹配的命令';
+      $('emptyText').textContent = blank
+        ? view === 'star'
+          ? '点击卡片右上角的星标，常用命令就会出现在这里。'
+          : '复制命令卡或查看本机结果后，会在这里显示。'
+        : '试着换个关键词，或切换到全部分类。';
+    }
+    $('layout').replaceChildren(icon(list ? 'grid' : 'list'));
+    labelTool($('layout'), list ? '切换卡片视图' : '切换列表视图');
+  }
+  groups.forEach((name, i) =>
+    $('cats').append(
+      button(name, '', () => {
+        cat = i;
+        draw();
+      }),
+    ),
+  );
+  $('clearRecent').onclick = () => {
+    recent = [];
+    store('recent', []);
+    draw();
+    toast('已清空使用记录');
+  };
+  $('layout').onclick = () => {
+    list = !list;
+    store('list', list);
+    draw();
+  };
+  $('search').oninput = draw;
+  $('search').onkeydown = (e) => {
+    if (e.key === 'Enter' && !e.isComposing && shown.length) copy(shown[0].cmd, shown[0].id);
+    if (e.key === 'Escape') {
+      $('search').value = '';
+      draw();
+      $('search').blur();
+    }
+  };
+  function detail(c, run = false) {
+    selected = c;
+    $('detailTitle').textContent = c.title;
+    $('detailIcon').className = 'tile t' + c.tone;
+    $('detailIcon').replaceChildren(icon(c.glyph));
+    $('explainer').textContent = c.desc + '。';
+    $('detailCode').textContent = c.cmd;
+    $('detailHelp').textContent = c.help;
+    $('readResult').hidden = true;
+    $('output').textContent = '';
+    starButton($('keep'), c, true);
+    $('doRun').hidden = !live || !queries.has(c.id);
+    $('doRun').disabled = false;
+    $('doRun').textContent = '查看结果';
+    $('detail').showModal();
+    if (run) query(c);
+  }
+  async function query(c) {
+    if (!live || !queries.has(c.id)) return;
+    const seq = ++requestSeq;
+    $('readResult').hidden = false;
+    $('output').textContent = '正在读取本机信息…';
+    $('doRun').disabled = true;
+    const controller = new AbortController(),
+      timer = setTimeout(() => controller.abort(), 15000);
+    try {
+      const r = await fetch('/api/' + c.id, {
+        method: 'POST',
+        cache: 'no-store',
+        redirect: 'error',
+        credentials: 'omit',
+        headers: { 'X-Ktool-Key': session },
+        signal: controller.signal,
+      });
+      if (!r.ok) throw Error('Unavailable');
+      const data = await r.json();
+      if (seq !== requestSeq) return;
+      $('output').textContent = (data.ok ? '' : '查询未完成\n') + (data.output || '暂无数据');
+      if (data.ok) record(c.id);
+    } catch {
+      if (seq === requestSeq)
+        $('output').textContent = '无法连接本机会话。请在 Kali 终端重新输入 k ui，或复制命令手动查看。';
+    } finally {
+      clearTimeout(timer);
+      if (seq === requestSeq) {
+        $('doRun').disabled = false;
+        $('doRun').textContent = '刷新结果';
+      }
+    }
+  }
+  $('detail').onclose = () => {
+    ++requestSeq;
+    $('output').textContent = '';
+  };
+  $('close').onclick = () => $('detail').close();
+  $('keep').onclick = () => toggleStar(selected);
+  $('doCopy').onclick = $('detailCopy').onclick = () => copy(selected.cmd, selected.id);
+  $('doRun').onclick = () => query(selected);
+  $('detail').onclick = (e) => {
+    if (e.target === $('detail')) $('detail').close();
+  };
+  $('copyStart').onclick = () => copy($('start').textContent, live ? 'health' : null);
+  if (live) {
+    $('heroTag').textContent = '本机会话';
+    $('heroTitle').textContent = 'KTOOL 已启用';
+    $('heroText').textContent = '点击命令卡上的「查看」，读取这台 Kali 的状态。';
+    $('start').textContent = 'k health';
+    $('statusLabel').textContent = '本机查询模式';
+    $('heroHint').firstChild.textContent = '在原终端按 ';
+    $('heroHint').querySelector('code').textContent = 'Ctrl + C';
+    $('heroHint').querySelector('code').nextSibling.textContent = ' 结束会话。';
+    $('footText').textContent = '仅在本机查询，快捷脚本需手动运行';
+  }
+
+  const presets = [
+    {
+      name: 'daily',
+      title: '日期与空间',
+      hint: '显示日期和根目录余量',
+      lang: 'sh',
+      tone: 0,
+      glyph: 'drive',
+      code: "echo '今天的系统概况'\ndate '+%Y-%m-%d %H:%M'\ndf -h /",
+    },
+    {
+      name: 'greet',
+      title: 'Python 问候',
+      hint: '练习多行循环和缩进',
+      lang: 'py',
+      tone: 1,
+      glyph: 'code',
+      code: 'names = ["Kali", "朋友"]\nfor name in names:\n    print(f"你好，{name}！")',
+    },
+    {
+      name: 'usage',
+      title: '内存与进程',
+      hint: '列出占用内存较多的进程',
+      lang: 'sh',
+      tone: 2,
+      glyph: 'memory',
+      code: "free -h\necho '内存占用较高的进程'\nps -eo comm,%mem --sort=-%mem | head -n 6",
+    },
+    {
+      name: 'week',
+      title: '未来七天',
+      hint: '用日期对象生成一周日历',
+      lang: 'py',
+      tone: 3,
+      glyph: 'clock',
+      code: 'from datetime import date, timedelta\n\ntoday = date.today()\nfor i in range(7):\n    day = today + timedelta(days=i)\n    print(day, "星期" + "一二三四五六日"[day.weekday()])',
+    },
+    {
+      name: 'files',
+      title: '脚本清单',
+      hint: '统计当前目录下的脚本大小',
+      lang: 'py',
+      tone: 4,
+      glyph: 'folder',
+      code: 'from pathlib import Path\n\nfor item in sorted(Path(".").iterdir()):\n    if item.is_file() and item.suffix in (".py", ".sh"):\n        print(item.name, item.stat().st_size, "字节")',
+    },
+    {
+      name: 'welcome',
+      title: '带参数的命令',
+      hint: '试试 k welcome Kali',
+      lang: 'sh',
+      tone: 5,
+      glyph: 'terminal',
+      code: 'if [ "$#" -gt 0 ]; then\n    printf \'你好，%s！\\n\' "$1"\nelse\n    echo "你好，朋友！"\nfi',
+    },
+  ];
+  const MAX = 32,
+    groupLimit = 512 * 1024,
+    codeLimit = 64 * 1024;
+  const reserved = new Set(
+    'sys ip net disk usb note notes py sh add list run edit show open guide help menu q quit exit k con aux nul prn hello count now ui health space power find backup mem time save batch version inbox'.split(
+      ' ',
+    ),
+  );
+  const enc = new TextEncoder(),
+    bytes = (s) => enc.encode(s).length;
+  const row = ({ name, lang, code }) => ({ name, lang, code: code.replace(/\r\n?/g, '\n') });
+  function groupJSON(data) {
+    return JSON.stringify({ format: 'ktool/2', commands: data.map(row) }, null, 2) + '\n';
+  }
+  function validate(r, all) {
+    if (!/^[a-z][a-z0-9_-]{0,31}$/.test(r.name))
+      return '用小写字母开头，可含小写字母、数字、下划线和短横线，最多 32 位。';
+    if (reserved.has(r.name) || /^(com|lpt)[1-9]$/.test(r.name))
+      return '这个名字已被内置功能、示例或系统占用，请换一个。';
+    if (all.filter((a) => a.name === r.name).length > 1) return '组内有重名命令，请改成不同的名字。';
+    if (!['sh', 'py'].includes(r.lang)) return '请选择 Bash 或 Python。';
+    if (!r.code.trim()) return '请先输入程序内容。';
+    if (/[\x00-\x08\x0b-\x1f\x7f-\x9f\ud800-\udfff]/u.test(r.code)) return '请去掉不可见控制字符。';
+    if (bytes(r.code) + (r.code.endsWith('\n') ? 0 : 1) > codeLimit) return '单条程序最多 64 KiB。';
+    return '';
+  }
+  function readPlan(value) {
+    if (
+      !value ||
+      value.format !== 'ktool/2' ||
+      !Array.isArray(value.commands) ||
+      value.commands.length < 1 ||
+      value.commands.length > MAX
+    )
+      throw Error('请选择含有 1–32 条命令的 KTOOL 2.0 方案。');
+    const data = value.commands.map((v) => {
+      if (!v || !['name', 'lang', 'code'].every((k) => typeof v[k] === 'string'))
+        throw Error('每条命令需包含名称、语言和内容。');
+      return row(v);
+    });
+    data.forEach((r, i) => {
+      const msg = validate(r, data);
+      if (msg) throw Error('第 ' + (i + 1) + ' 条 · ' + msg);
+    });
+    if (bytes(groupJSON(data)) > groupLimit) throw Error('整组方案需控制在 512 KiB 内。');
+    return data;
+  }
+  function saveText(data) {
+    const first = data[0],
+      single = data.length === 1;
+    const literal = single ? first.code : groupJSON(data);
+    let delimiter = 'KTOOL_END';
+    const lines = new Set(literal.split('\n').map((s) => s.trim()));
+    while (lines.has(delimiter)) delimiter += '_';
+    const cmd = single ? 'k save ' + first.name + ' ' + first.lang : 'k batch';
+    return cmd + " <<'" + delimiter + "'\n" + literal + (literal.endsWith('\n') ? '' : '\n') + delimiter;
+  }
+  let rows = [row(presets[0])],
+    saved = '',
+    fresh = true,
+    generated = '',
+    runAll = '';
+  try {
+    const data = get('plan', null);
+    if (data) {
+      rows = readPlan(data);
+      saved = groupJSON(rows);
+      fresh = false;
+    }
+  } catch {
+    toast('原方案未能读取。可以重新导入 JSON 文件。');
+  }
+  function blank() {
+    return { name: '', lang: 'sh', code: '' };
+  }
+  function unique(name) {
+    if (!name) return '';
+    let suffix = 2,
+      trial = name;
+    while (rows.some((r) => r.name === trial)) {
+      const end = '_' + suffix++;
+      trial = name.slice(0, 32 - end.length) + end;
+    }
+    return trial;
+  }
+  function jumpTo(i, focus = true) {
+    const node = $('entries').children[i];
+    if (!node) return;
+    node.scrollIntoView({ block: 'nearest' });
+    if (focus) node.querySelector('input').focus({ preventScroll: true });
+  }
+  function addItem(item, replace = false) {
+    const r = item ? row(item) : blank();
+    if ((replace && fresh) || (rows.length === 1 && !rows[0].name && !rows[0].code)) rows = [r];
+    else {
+      if (rows.length >= MAX) {
+        toast('一组最多添加 32 条命令');
+        return;
+      }
+      r.name = unique(r.name);
+      rows.push(r);
+    }
+    fresh = false;
+    if (view !== 'build') goView('build');
+    renderRows();
+    jumpTo(rows.length - 1);
+  }
+  function shift(i, delta) {
+    const next = i + delta;
+    if (next < 0 || next >= rows.length) return;
+    [rows[i], rows[next]] = [rows[next], rows[i]];
+    fresh = false;
+    renderRows();
+    jumpTo(next);
+  }
+  function drop(i) {
+    if (
+      (rows[i].code || rows[i].name) &&
+      !confirm('移除第 ' + (i + 1) + ' 条编辑内容？已保存到 Kali 的脚本不会改变。')
+    )
+      return;
+    rows.splice(i, 1);
+    if (!rows.length) rows.push(blank());
+    fresh = false;
+    renderRows();
+    jumpTo(Math.min(i, rows.length - 1));
+  }
+  function fieldLabel(text, forId) {
+    const label = el('label', '', text);
+    label.htmlFor = forId;
+    return label;
+  }
+  function editor(r, i) {
+    const base = i ? '-' + (i + 1) : '';
+    const container = el('section', 'entry box'),
+      head = el('div', 'entryHead'),
+      title = el('strong');
+    title.append(el('b', '', String(i + 1).padStart(2, '0')), '快捷命令');
+    const tools = el('div', 'rowTools'),
+      up = tool('上移', 'up', () => shift(i, -1)),
+      down = tool('下移', 'down', () => shift(i, 1));
+    const duplicate = tool('复制为新命令', 'copy', () => addItem(r));
+    up.disabled = i === 0;
+    down.disabled = i === rows.length - 1;
+    duplicate.disabled = rows.length >= MAX;
+    tools.append(
+      up,
+      down,
+      duplicate,
+      tool('移除这一条', 'trash', () => drop(i), 'remove'),
+    );
+    head.append(title, tools);
+    const fields = el('div', 'fieldrow'),
+      left = el('div'),
+      right = el('div');
+    const name = el('input');
+    name.id = 'name' + base;
+    name.value = r.name;
+    name.placeholder = '如 daily';
+    name.autocomplete = 'off';
+    name.spellcheck = false;
+    name.autocapitalize = 'off';
+    const wrap = el('div', 'field');
+    wrap.append(el('span', '', 'k'), name);
+    left.append(fieldLabel('短命令名', name.id), wrap);
+    const lang = el('select');
+    lang.id = 'lang' + base;
+    lang.add(new Option('Bash', 'sh'));
+    lang.add(new Option('Python', 'py'));
+    lang.value = r.lang;
+    right.append(fieldLabel('语言', lang.id), lang);
+    fields.append(left, right);
+    const area = el('textarea');
+    area.id = 'line' + base;
+    area.value = r.code;
+    area.rows = Math.min(14, Math.max(5, r.code.split('\n').length + 1));
+    area.spellcheck = false;
+    area.autocapitalize = 'off';
+    area.autocomplete = 'off';
+    area.wrap = 'soft';
+    const top = fieldLabel('多行代码', area.id);
+    top.className = 'lineLabel';
+    top.append(el('small', '', '按回车换行'));
+    const shell = el('div', 'editorShell'),
+      lines = el('div', 'gutter');
+    lines.setAttribute('aria-hidden', 'true');
+    shell.append(lines, area);
+    area.onscroll = () => {
+      lines.scrollTop = area.scrollTop;
+    };
+    const bottom = el('div', 'entryBottom'),
+      count = el('span', 'count');
+    const single = button(
+      '复制本条保存命令',
+      'textOnly oneSave',
+      () => copy(saveText([r]), null, '已复制这条命令的保存步骤'),
+      'copy',
+    );
+    bottom.append(count, single);
+    const err = el('p', 'err');
+    err.id = 'err' + base;
+    err.hidden = true;
+    for (const f of [name, lang, area]) f.setAttribute('aria-describedby', err.id);
+    container.append(head, fields, top, shell, bottom, err);
+    function change() {
+      r.name = name.value;
+      r.lang = lang.value;
+      r.code = area.value;
+      fresh = false;
+      refreshPlan();
+    }
+    name.oninput = area.oninput = lang.onchange = change;
+    area.onkeydown = (e) => {
+      if (e.key === 'Tab' && !e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey) {
+        if (
+          area.selectionStart === area.selectionEnd &&
+          area.value.slice(0, area.selectionStart).endsWith('\n')
+        ) {
+          e.preventDefault();
+          area.setRangeText('    ', area.selectionStart, area.selectionEnd, 'end');
+          change();
+        }
+      }
+    };
+    return container;
+  }
+  function renderRows() {
+    $('entries').replaceChildren(...rows.map(editor));
+    refreshPlan();
+  }
+  function refreshPlan() {
+    const errors = rows.map((r) => validate(r, rows));
+    const encoded = groupJSON(rows),
+      size = bytes(encoded);
+    const firstBad = errors.findIndex(Boolean);
+    $('entries')
+      .querySelectorAll('.entry')
+      .forEach((box, i) => {
+        const n = rows[i].code.split('\n').length;
+        const gutter = box.querySelector('.gutter'),
+          area = box.querySelector('textarea');
+        if (n <= 2500 && String(n) !== gutter.dataset.n) {
+          gutter.textContent = Array.from({ length: n }, (_, i) => i + 1).join('\n');
+          gutter.dataset.n = n;
+        }
+        gutter.hidden = n > 2500;
+        gutter.scrollTop = area.scrollTop;
+        box.querySelector('.count').textContent = n + ' 行 · ' + bytes(rows[i].code) + ' B';
+        box.querySelector('textarea').placeholder =
+          rows[i].lang === 'py' ? 'for i in range(3):\n    print(i)' : "date\necho '你好，Kali'";
+        box.querySelector('.oneSave').disabled = !!errors[i];
+        const err = box.querySelector('.err');
+        err.hidden = !errors[i];
+        err.textContent = errors[i];
+        box.classList.toggle('bad', !!errors[i] && !!(rows[i].name || rows[i].code));
+        box
+          .querySelector('input')
+          .setAttribute(
+            'aria-invalid',
+            String(!!errors[i] && !validate({ ...rows[i], name: 'sample_name_1' }, [])),
+          );
+      });
+    const problem =
+      firstBad >= 0
+        ? '请检查第 ' + (firstBad + 1) + ' 条命令。'
+        : size > groupLimit
+          ? '方案超过 512 KiB，请拆成多组。'
+          : '';
+    const ok = !problem;
+    generated = ok ? saveText(rows) : '';
+    runAll = ok ? rows.map((r) => 'k ' + r.name).join(' && ') : '';
+    $('cmdCount').textContent = rows.length + ' 条命令';
+    $('mineCount').hidden = fresh;
+    $('mineCount').textContent = rows.length;
+    $('problem').hidden = ok;
+    $('problem').textContent = problem;
+    $('create').hidden = !ok;
+    $('create').textContent = generated;
+    $('copyCreate').querySelector('span').textContent =
+      rows.length === 1 ? '复制保存命令' : '复制整组保存命令（' + rows.length + '）';
+    for (const k of ['copyCreate', 'copyRun', 'exportGroup', 'saveLocal']) $(k).disabled = !ok;
+    $('append').disabled = rows.length === MAX;
+    if (view === 'build') $('new').disabled = rows.length >= MAX;
+    const jumpItems = rows.map((r, i) =>
+      button(
+        i + 1 + ' · ' + (/^[a-z][a-z0-9_-]{0,31}$/.test(r.name) ? 'k ' + r.name : '未命名'),
+        'jumpCmd',
+        () => jumpTo(i),
+      ),
+    );
+    $('jump').replaceChildren(
+      ...jumpItems,
+      button(
+        '去复制',
+        'jumpGo',
+        () => {
+          $('previewSteps').focus({ preventScroll: true });
+          $('previewSteps').scrollIntoView({ block: 'start' });
+        },
+        'down',
+      ),
+    );
+    $('runs').replaceChildren(...rows.filter((r, i) => !errors[i]).map((r) => codebox('k ' + r.name)));
+    $('sequence').hidden = !ok || rows.length < 2;
+    $('execute').textContent = runAll;
+    $('forget').hidden = !saved;
+    $('persistHint').textContent =
+      (saved === encoded
+        ? '本页已保存这组命令。'
+        : saved
+          ? '有修改尚未保存到本页。'
+          : '点击「保存到本页」可在当前浏览器记住这组命令。') +
+      (live ? '本机会话地址会变化，请导出方案以便下次使用。' : '更换浏览器或设备前，请先导出方案。');
+  }
+  $('copyCreate').onclick = () => copy(generated, null, '已复制保存命令 · 在 Kali 终端粘贴后生效');
+  $('copyRun').onclick = () => copy(runAll, null, '已复制整组运行命令');
+  $('append').onclick = () => addItem();
+  document
+    .querySelectorAll('[data-preset]')
+    .forEach((b) => (b.onclick = () => addItem(presets[Number(b.dataset.preset)])));
+  $('saveLocal').onclick = () => {
+    const data = groupJSON(rows);
+    if (!store('plan', JSON.parse(data))) {
+      toast('浏览器不允许本地保存，请导出方案');
+      return;
+    }
+    saved = data;
+    fresh = false;
+    refreshPlan();
+    toast('已记在当前浏览器，尚未写入 Kali');
+  };
+  $('forget').onclick = () => {
+    if (!confirm('移除浏览器里保存的这组命令？当前编辑内容仍会保留。')) return;
+    if (!store('plan', null)) {
+      toast('浏览器无法移除记录');
+      return;
+    }
+    saved = '';
+    refreshPlan();
+    toast('已移除本页保存的方案');
+  };
+  $('exportGroup').onclick = () => {
+    const url = URL.createObjectURL(
+      new Blob([groupJSON(rows)], { type: 'application/json;charset=utf-8' }),
+    );
+    const a = el('a');
+    a.href = url;
+    a.download = 'ktool-plan.json';
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+    toast('已请求下载方案 · 文件中含有脚本原文');
+  };
+  $('importGroup').onclick = () => $('file').click();
+  $('file').onchange = async () => {
+    const file = $('file').files[0];
+    $('file').value = '';
+    if (!file) return;
+    try {
+      if (file.size > groupLimit) throw Error('文件过大，请选择 512 KiB 以内的方案。');
+      const data = readPlan(
+        JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(await file.arrayBuffer())),
+      );
+      if (
+        !fresh &&
+        rows.some((r) => r.name || r.code) &&
+        !confirm('用导入的 ' + data.length + ' 条命令替换当前编辑内容？本页之前保存的方案暂时保留。')
+      )
+        return;
+      rows = data;
+      fresh = false;
+      renderRows();
+      toast('已导入 ' + rows.length + ' 条命令，请先检查代码');
+    } catch (e) {
+      toast(
+        e instanceof SyntaxError || e instanceof TypeError
+          ? '无法读取，请选择 UTF-8 编码的 JSON 方案。'
+          : e.message,
+      );
+    }
+  };
+
+  function showPreset(index) {
+    const p = presets[index],
+      demo = $('demo'),
+      top = el('div', 'templateHead');
+    top.append(el('h2', '', p.title), el('span', 'muted', p.lang === 'py' ? 'Python' : 'Bash'));
+    const code = el('pre', '', p.code);
+    code.tabIndex = 0;
+    const actions = el('div', 'actions');
+    actions.append(
+      button('复制代码', 'outline', () => copy(p.code), 'copy'),
+      button('加入快捷命令', 'primary', () => addItem(p, true), 'plus'),
+    );
+    demo.replaceChildren(
+      top,
+      el('p', 'muted', p.hint),
+      code,
+      actions,
+      el('p', 'muted', '也可以直接复制下面的保存命令，在 Kali 终端中粘贴。'),
+      codebox(saveText([p])),
+      el('p', 'muted', '保存成功后运行'),
+      codebox('k ' + p.name),
+    );
+    $('templateList')
+      .querySelectorAll('button')
+      .forEach((b, i) => {
+        b.classList.toggle('active', i === index);
+        b.setAttribute('aria-pressed', String(i === index));
+      });
+  }
+  presets.forEach((p, i) => {
+    const b = button('', 'templateCard', () => showPreset(i)),
+      desc = el('span');
+    desc.append(
+      el('strong', '', p.title),
+      el('small', '', (p.lang === 'py' ? 'Python' : 'Bash') + '  ·  k ' + p.name),
+    );
+    b.append(tile(p.glyph, p.tone), desc);
+    $('templateList').append(b);
+  });
+  showPreset(0);
+  const steps = [
+    [
+      '启用命令',
+      '在工具目录打开 Bash 或 Zsh，粘贴下面这行，再按回车。每次新开终端都要启用。',
+      'source ./go',
+    ],
+    [
+      '检查环境',
+      '看到「已启用」后，先试着显示本机状态。输入 k 可以打开数字菜单，输入 0 退出。',
+      'k health',
+    ],
+    [
+      '保存多行命令',
+      '点击右上角的「新建命令」，编辑一条或多条，复制保存命令。在终端粘贴并回车后，用下面这条检查。',
+      'k list',
+    ],
+  ];
+  steps.forEach(([title, desc, cmd], i) => {
+    const box = el('article', 'tutorialCard'),
+      h = el('h3', 'step');
+    h.append(el('b', '', String(i + 1)), title);
+    box.append(h, el('p', '', desc), codebox(cmd));
+    $('tutorial').append(box);
+  });
+  const faqs = [
+    [
+      '多行程序和多条快捷命令有什么区别？',
+      '一个名字对应一个脚本，可以包含多行、空行、循环和缩进。点「再添加一条命令」可在同一页编排多个脚本。整组先保存，确认成功后可单独运行，也能依次运行整组。每条脚本在独立进程中运行，变量不会跨脚本保留。',
+    ],
+    [
+      '怎么粘贴到 Kali？',
+      '在 Kali 浏览器里点击复制，切回普通终端按 Ctrl + Shift + V，核对内容后按回车。若停在「选择」菜单，请先输入 0 退出。若正在提供图形查询，请另开终端并再次启用 KTOOL。',
+    ],
+    [
+      'Windows 和 Kali 如何交换方案？',
+      'Windows 可以离线编辑并导出 ktool-plan.json。如果使用配套的「传入窗口版」，关好原窗口，选择刚导出的文件启动 Kali。点开只读盘 KTOOL_IN，再到 KTOOLS 打开终端，依次输入 source ./go 和 k inbox。也可将 JSON 复制到可读目录，然后输入 k batch ktool-plan.json。剪贴板不相通时，直接在 Kali 打开 START.html 也能编写。',
+    ],
+    [
+      '不打开页面也能保存多行吗？',
+      '输入 k save report，按回车后粘贴 Bash 程序，在新的一行输入 ::end 并回车。写 Python 时使用 k save demo py。可以用 k show demo 查看，用 k edit demo 修改，在 nano 中按 Ctrl + O、回车保存，再用 Ctrl + X 退出。',
+    ],
+    [
+      '脚本和笔记在哪里？',
+      '程序在工具目录的 scripts，工作目录也在这里。笔记在 notes/notes.txt，压缩备份在 backups。保存到本页的方案仅在浏览器中，Kali Live 重启后可能丢失，请导出方案或保存到可写工具盘。',
+    ],
+    [
+      '为什么提示重名？',
+      '同一组内名称需唯一，也不能与工具盘现有脚本重名。k list 可查看脚本清单，k edit 名称 可直接修改。编辑器无法读取离线工具盘上的已有名称。',
+    ],
+    [
+      '怎样在页面中查看本机结果？',
+      '在 Kali 终端输入 k ui，打开本地查询页面。仅可查看九类预设信息。终端按 Ctrl + C 关闭，20 分钟未查询也会自动结束。不要把会话链接发给他人。',
+    ],
+    [
+      '找不到 k 命令怎么办？',
+      '回到包含 go 和 k.py 的文件夹，在这个终端重新输入 source ./go。若 k 被其他命令占用，可以用 python3 -I -B k.py 进入菜单。',
+    ],
+    [
+      '复制或导入后会直接运行吗？',
+      '网页只生成文本或将方案载入编辑器。请先检查完整代码，尤其是来自别人的方案。终端保存后仍需手动运行。脚本以当前用户的权限执行，导出文件和备份均为明文。',
+    ],
+  ];
+  faqs.forEach(([title, body]) => {
+    const d = el('details');
+    d.append(el('summary', '', title), el('p', '', body));
+    $('faq').append(d);
+  });
+  const titles = {
+    all: '命令中心',
+    star: '我的收藏',
+    recent: '最近使用',
+    build: '快捷命令',
+    templates: '脚本模板',
+    help: '使用指南',
+  };
+  const mobile = matchMedia('(max-width:920px)');
+  function drawer(open) {
+    const active = mobile.matches && open;
+    document.body.classList.toggle('open', active);
+    $('veil').hidden = !active;
+    $('sidebar').inert = mobile.matches && !active;
+    document.querySelector('main').inert = active;
+    $('openNav').setAttribute('aria-expanded', String(active));
+    if (active) $('closeNav').focus();
+  }
+  function goView(next) {
+    drawer(false);
+    view = next;
+    cat = 0;
+    $('search').value = '';
+    $('heading').textContent = titles[next];
+    document.querySelectorAll('[data-view]').forEach((b) => {
+      const on = b.dataset.view === view;
+      b.classList.toggle('active', on);
+      if (on) b.setAttribute('aria-current', 'page');
+      else b.removeAttribute('aria-current');
+    });
+    $('builder').hidden = view !== 'build';
+    $('help').hidden = view !== 'help';
+    $('templates').hidden = view !== 'templates';
+    $('searchbox').hidden = $('library').hidden = ['build', 'templates', 'help'].includes(view);
+    $('guideBtn').hidden = view === 'help';
+    $('new').replaceChildren(icon('plus'), view === 'build' ? '添加命令' : '新建命令');
+    $('new').disabled = view === 'build' && rows.length >= MAX;
+    if (!$('library').hidden) draw();
+    window.scrollTo(0, 0);
+  }
+  $('openNav').onclick = () => drawer(true);
+  $('closeNav').onclick = $('veil').onclick = () => {
+    drawer(false);
+    $('openNav').focus();
+  };
+  mobile.addEventListener('change', () => drawer(false));
+  document.querySelectorAll('[data-view]').forEach((b) => (b.onclick = () => goView(b.dataset.view)));
+  $('new').onclick = () => {
+    if (view === 'build') {
+      addItem();
+      return;
+    }
+    goView('build');
+    if (fresh) $('name').select();
+  };
+  $('guideBtn').onclick = $('helpLink').onclick = () => goView('help');
+  $('resetSearch').onclick = () => goView('all');
+  document.addEventListener('keydown', (e) => {
+    if (document.querySelector('dialog[open]') || e.isComposing) return;
+    if (e.key === 'Escape' && !$('veil').hidden) {
+      drawer(false);
+      $('openNav').focus();
+      return;
+    }
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.altKey) return;
+    if (
+      (e.key === '/' && !e.ctrlKey && !e.metaKey) ||
+      ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k')
+    ) {
+      e.preventDefault();
+      drawer(false);
+      if ($('library').hidden) goView('all');
+      $('search').focus();
+      $('search').select();
+    }
+  });
+  renderRows();
+  goView(location.hash === '#build' ? 'build' : 'all');
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';img-src data:;connect-src 'self';base-uri 'none';form-action 'none'">
+<meta name="color-scheme" content="dark light">
+<title>KTOOL · 命令中心</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='13' fill='%23715af3'/%3E%3Cpath d='m11 14 10 10-10 10M24 33h13' fill='none' stroke='white' stroke-linecap='round' stroke-linejoin='round' stroke-width='4'/%3E%3C/svg%3E">
+<style>%%STYLE%%</style>
+</head>
+<body>
+<aside id="sidebar" aria-label="主导航">
+  <div class="brand"><span class="logo" data-i="terminal"></span>KTOOL<small>2.0</small><button class="icon onlyMobile" id="closeNav" aria-label="收起导航" data-i="close"></button></div>
+  <nav id="nav">
+    <p class="sectionTitle">工作台</p>
+    <button data-view="all" class="nav active"><i data-i="grid"></i>命令中心</button>
+    <button data-view="star" class="nav"><i data-i="star"></i>我的收藏<span id="starCount" class="num">0</span></button>
+    <button data-view="recent" class="nav"><i data-i="history"></i>最近使用</button>
+    <p class="sectionTitle">工具箱</p>
+    <button data-view="build" class="nav"><i data-i="magic"></i>快捷命令<span id="mineCount" class="num" hidden></span></button>
+    <button data-view="templates" class="nav"><i data-i="code"></i>脚本模板</button>
+    <button data-view="help" class="nav"><i data-i="book"></i>使用指南</button>
+  </nav>
+  <div class="sidefoot">
+    <div class="sideNote" id="tipBox"><i data-i="keyboard"></i><strong>键盘提示</strong><span>按 <kbd>/</kbd> 搜索，按 <kbd>Enter</kbd> 复制首条命令。</span></div>
+    <div class="status"><b></b><span id="statusLabel">离线可用</span><small>v2.0.0</small></div>
+  </div>
+</aside>
+<button id="veil" aria-label="关闭导航" hidden></button>
+<main>
+ <header>
+  <div class="title"><button class="icon onlyMobile" id="openNav" aria-label="展开导航" data-i="menu"></button><h1 id="heading" tabindex="-1">命令中心</h1></div>
+  <div class="search" id="searchbox"><i data-i="search"></i><input type="search" id="search" placeholder="搜索命令、功能或关键词" aria-label="搜索命令" autocomplete="off" spellcheck="false"><kbd>/</kbd></div>
+  <button class="icon theme" id="theme" aria-label="切换浅色主题" data-i="sun"></button>
+  <button class="primary createBtn" id="new"><i data-i="plus"></i>新建命令</button>
+ </header>
+ <section id="library">
+  <div class="hero" id="hero">
+   <div class="visual" aria-hidden="true">%%ART%%</div>
+   <div class="heroBody">
+    <div class="eyebrow"><span class="dash"></span>KALI LIVE <span> / </span> <b id="heroTag">快速开始</b></div>
+    <h2 id="heroTitle">在终端启用 KTOOL</h2>
+    <p id="heroText">在 KTOOLS 文件夹中右键打开终端，粘贴下面的命令。</p>
+    <div class="startup"><span>$</span><code id="start">source ./go</code><button id="copyStart"><i data-i="copy"></i><span>复制命令</span></button></div>
+    <div id="heroHint">每个新终端启用一次，输入 <code>k</code> 打开菜单。<button class="textOnly" id="helpLink">查看步骤 <i data-i="arrow"></i></button></div>
+   </div>
+  </div>
+  <div class="sectionHead"><nav id="cats" aria-label="命令分组"></nav><div class="tools"><span id="total" aria-live="polite"></span><button class="icon mode" id="layout" aria-label="切换列表视图" data-i="list"></button><button class="outline" id="clearRecent" hidden>清空记录</button></div></div>
+  <div id="grid"></div>
+  <div id="empty" class="box" hidden><i data-i="search"></i><h2 id="emptyName"></h2><p id="emptyText"></p><button class="outline" id="resetSearch">返回命令中心</button></div>
+ </section>
+ <section id="builder" class="page" hidden>
+  <div class="lead"><small>SHORTCUTS</small><h2>编排快捷命令</h2><p>每条命令都能写多行。添加更多命令，可分别保存或整组复制。</p><div id="jump" aria-label="跳到命令"></div></div>
+  <div class="editorBar"><strong id="cmdCount">1 条命令</strong><div class="barButtons">
+   <button class="outline" id="importGroup"><i data-i="upload"></i>导入</button><input id="file" type="file" accept="application/json,.json" hidden>
+   <button class="outline" id="exportGroup"><i data-i="download"></i>导出方案</button>
+   <button class="outline" id="saveLocal"><i data-i="save"></i>保存到本页</button>
+  </div></div>
+  <div class="split">
+   <div class="editors"><div id="entries"></div>
+    <button class="addRow" id="append"><i data-i="plus"></i>再添加一条命令</button>
+    <div class="examples"><span>从示例添加</span><button data-preset="0">日期与空间</button><button data-preset="1">Python 问候</button><button data-preset="2">内存与进程</button></div>
+    <p class="muted" id="persistHint">只在你点击保存后记住这一组。导出方案可换到其他设备继续编辑。</p>
+    <button id="forget" class="textOnly" hidden>移除本页保存的方案</button>
+   </div>
+   <div class="box result" id="previewSteps" tabindex="-1">
+    <h3><i data-i="terminal"></i>终端预览</h3>
+    <div class="step"><b>1</b>保存到 Kali</div><p class="muted">在已启用 KTOOL 的普通终端粘贴整段，按回车保存。保存时不运行。</p>
+    <div id="problem" role="alert" hidden></div>
+    <pre id="create" tabindex="0"></pre><button class="primary full" id="copyCreate"><i data-i="copy"></i><span>复制保存命令</span></button>
+    <div class="step"><b>2</b>选择运行方式</div><p class="muted">确认保存成功后，单独运行，或按顺序执行。遇到失败会停止。</p>
+    <div id="runs"></div><div id="sequence"><span class="muted">顺序运行整组</span><div class="codebox"><code id="execute"></code><button class="icon" id="copyRun" data-i="copy" aria-label="复制整组运行命令"></button></div></div>
+   </div>
+  </div>
+  <p class="warning"><i data-i="shield"></i>请勿保存密码或密钥。工具盘不会覆盖同名脚本，修改已有程序请在终端用 k edit 脚本名。</p>
+ </section>
+ <section class="page" id="templates" hidden>
+   <div class="lead"><small>STARTER SCRIPTS</small><h2>从一个小程序开始</h2><p>从 Bash 和 Python 示例中挑选，加入快捷命令继续修改，或直接复制保存命令。</p></div>
+   <div class="split templateSplit"><div class="templateList" id="templateList"></div><div id="demo" class="box"></div></div>
+ </section>
+ <section class="page" id="help" hidden>
+   <div class="lead"><small>QUICK GUIDE</small><h2>如何在 Kali 中使用</h2><p>打开 KTOOLS 所在的工具盘，在文件夹空白处右键选择「在此打开终端」。</p></div>
+   <div id="tutorial"></div>
+   <h3 class="faqtitle">常见问题</h3><div class="faq" id="faq"></div>
+ </section>
+ <footer><span><i data-i="shield"></i><span id="footText">命令在本地生成，复制不会执行</span></span><button class="textOnly" id="guideBtn">使用指南 <i data-i="arrow"></i></button></footer>
+</main>
+<dialog id="detail" aria-labelledby="detailTitle"><div class="modal">
+ <div class="dialogHead"><span id="detailIcon" class="tile"></span><h2 id="detailTitle"></h2><button id="close" class="icon" data-i="close" aria-label="关闭详情"></button></div>
+ <p id="explainer"></p>
+ <div class="codebox"><code id="detailCode"></code><button id="detailCopy" class="icon" aria-label="复制这条命令" data-i="copy"></button></div>
+ <div id="readResult" hidden><h3>本机结果</h3><pre id="output" tabindex="0"></pre></div>
+ <p class="muted" id="detailHelp"></p>
+ <div class="actions"><button class="outline" id="keep"></button><button id="doCopy" class="primary">复制命令</button><button id="doRun" class="primary" hidden>查看结果</button></div>
+</div></dialog>
+<dialog id="manual"><div class="modal"><h2>手动复制</h2><p>浏览器未提供剪贴板权限。下面的文字已选中，请按 Ctrl + C 或长按复制。</p><textarea id="manualText" rows="4" readonly></textarea><button class="primary full" id="manualClose">完成</button></div></dialog>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<noscript>请使用支持 JavaScript 的浏览器打开，也可以直接阅读同目录下的「先读我.txt」。</noscript>
+<script>%%APP%%</script>
+</body>
+</html>
