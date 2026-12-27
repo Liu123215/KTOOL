@@ -1,5 +1,7 @@
 # KTOOL 2.0 · Kali Live 中文随身工具
 
+**简体中文 | [English](README.en.md)**
+
 把常用的多行 Bash 或 Python 程序保存为短命令。比如用 `k daily` 查看日期与磁盘余量，用 `k greet` 运行一段问候程序。两条命令可以一起编写、一次保存，也能各自修改和运行。
 
 **[下载源码 ZIP](https://github.com/Liu123215/KTOOL/archive/refs/heads/main.zip)** · [使用说明](先读我.txt) · [Windows 传入方案](windows/README.md) · [测试说明](docs/verification.md) · [MIT 许可证](LICENSE)
@@ -87,7 +89,9 @@ python3 -B -m unittest discover -s tests -v
 
 测试在临时目录运行。提交前检查版本控制中的改动，尤其是仓库自带的三个示例脚本。项目仅分发工具源码、文档和示例。Kali 系统镜像、虚拟机运行环境及个人数据需自行准备。
 
-## English
+## English / 英文文档
+
+**[Read the complete English README →](README.en.md)**
 
 KTOOL is a portable, Chinese-language command center for Kali Live. Open `START.html` offline to write and reorder multiline Bash and Python shortcuts, then paste the generated save block into a Bash or Zsh terminal after `source ./go`. Inspect scripts with `k show NAME` before running them. The optional local viewer only exposes predefined read-only checks. The project is distributed under the [MIT License](LICENSE).
 
