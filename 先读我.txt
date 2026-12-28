@@ -1,5 +1,31 @@
-KTOOL 2.0.0   |   Kali Live 中文随身工具
+KTOOL 2.1.0   |   Kali Live 中英文随身工具   |   Chinese and English
 ===========================================
+
+切换语言  /  Language
+  双击 START.html，在页顶点「中文」或「English」。命令详情里也能切换。
+  当前浏览器允许本地存储时会记住选择。网页草稿需要另点「保存到本页」。
+  启用后输入 k --lang en 切英文，k --lang zh 切中文。菜单里输入 26 也能切换。
+  只查看一次英文帮助可用 k --lang en help，不会改变默认设置。
+  终端偏好存在当前用户的配置目录，普通 Kali Live 关机后可能重置。
+  k ui 启动时沿用终端语言。切换后点「刷新结果」再读取，不自动重跑。
+  脚本代码、个人笔记、旧示例的输出及系统工具返回的原文保持不变。
+
+English quick start
+  Open START.html and choose English. Select New shortcut to create one or more
+  multiline Bash or Python scripts. Export JSON to keep a portable copy.
+  In Kali, open a terminal in this folder and enter these commands separately.
+
+    source ./go
+    k --lang en
+    k help
+
+  Type k for the menu, 26 to change language, or 0 to return to the shell.
+  Paste a save block at the shell prompt. Check k list and k show NAME before
+  running k NAME. Existing scripts are protected. Use k edit NAME for changes.
+  Use k ui for read-only local checks. Press Ctrl + C in the terminal to stop.
+  For a read-only Windows plan, open KTOOL_IN in Kali first, then use k inbox.
+  Keep your scripts, notes and backups safe. Export before ending a Live session.
+  Browser and terminal preferences are separate. A Live reboot may reset them.
 
 第一次使用
   在 Kali 文件管理器打开工具目录。它应当包含 go、k.py 和 START.html。
@@ -9,7 +35,7 @@ KTOOL 2.0.0   |   Kali Live 中文随身工具
     source ./go
 
   新开终端需要再启用一次。启用后，在这个终端的任意目录都能使用 k。
-  输入 k 打开中文菜单。输入 0 退出菜单，回到普通终端后再粘贴多行命令。
+  输入 k 打开数字菜单。输入 0 退出菜单，回到普通终端后再粘贴多行命令。
   从 GitHub 下载时请先解压完整项目，放到可写目录中。无需 sudo。
 
 从页面写多行，或一次做多个快捷命令

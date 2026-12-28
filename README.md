@@ -1,4 +1,4 @@
-# KTOOL 2.0 · Kali Live 中文随身工具
+# KTOOL 2.1 · Kali Live 中英文随身工具
 
 **简体中文 | [English](README.en.md)**
 
@@ -7,6 +7,22 @@
 **[下载源码 ZIP](https://github.com/Liu123215/KTOOL/archive/refs/heads/main.zip)** · [使用说明](先读我.txt) · [Windows 传入方案](windows/README.md) · [测试说明](docs/verification.md) · [MIT 许可证](LICENSE)
 
 ![快捷命令编辑器中一条 Bash 和一条 Python 命令，右侧为整组保存和运行预览](docs/shortcuts.jpg)
+
+## 切换中文和英文
+
+双击 `START.html`，用页顶的 **中文 / English** 切换。命令卡、快捷命令编辑器、模板、指南和查询详情都会跟着切换。两种界面都能用中文或英文搜索。你写过的代码、导入的脚本、命令顺序和收藏保持原样。
+
+| 在 Kali 中启用后输入 | 作用 |
+| --- | --- |
+| `k --lang en` | 记住英文，菜单、提示和帮助改用英文 |
+| `k --lang zh` | 记住中文 |
+| `k --lang` | 查看终端当前语言 |
+| `k --lang en help` | 临时查看英文帮助，保留原来的偏好 |
+| `k` 后输入 `26` | 在菜单内直接切换语言，原来的 1–25 项不变 |
+
+浏览器允许本地存储时，网页会在当前地址记住选择。要保存草稿，请另点「保存到本页」或「导出方案」。终端只在明确选择时写入当前用户的 `$XDG_CONFIG_HOME/ktool/language`，未指定配置目录时用 `~/.config/ktool/language`。普通 Live 系统重启后可能丢失偏好。已有名为 `lang` 的脚本仍能用 `k lang` 运行。
+
+`k ui` 和 `k guide` 启动时沿用终端语言。切换语言后，在详情里点「刷新结果」才会重新读取状态。脚本输出、笔记、系统原始数据及命令名保持原文。方案继续使用 `ktool/2` 格式，可以和 2.0 交换 JSON 文件。
 
 ## 第一次使用
 
@@ -87,11 +103,13 @@ python3 ui/build.py --check
 python3 -B -m unittest discover -s tests -v
 ```
 
+如已装好 Node.js、Playwright 和 Chromium，还可以用 `node tests/ui_language.cjs` 做离线双语界面回归。可通过 `KTOOL_BROWSER` 指定现有 Chromium 系浏览器的可执行文件。使用工具本身不依赖这些测试组件。
+
 测试在临时目录运行。提交前检查版本控制中的改动，尤其是仓库自带的三个示例脚本。项目仅分发工具源码、文档和示例。Kali 系统镜像、虚拟机运行环境及个人数据需自行准备。
 
 ## English / 英文文档
 
 **[Read the complete English README →](README.en.md)**
 
-KTOOL is a portable, Chinese-language command center for Kali Live. Open `START.html` offline to write and reorder multiline Bash and Python shortcuts, then paste the generated save block into a Bash or Zsh terminal after `source ./go`. Inspect scripts with `k show NAME` before running them. The optional local viewer only exposes predefined read-only checks. The project is distributed under the [MIT License](LICENSE).
+KTOOL is a portable, bilingual command center (Chinese and English) for Kali Live. Open `START.html` offline to write and reorder multiline Bash and Python shortcuts, then paste the generated save block into a Bash or Zsh terminal after `source ./go`. Inspect scripts with `k show NAME` before running them. The optional local viewer only exposes predefined read-only checks. The project is distributed under the [MIT License](LICENSE).
 

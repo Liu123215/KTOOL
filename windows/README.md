@@ -2,6 +2,14 @@
 
 对于直接从 U 盘启动的 Kali，可以把导出的 JSON 放到一个 Kali 能访问的文件夹，启用 `k` 后用 `k batch 文件名.json` 导入。下面的可选入口供已有兼容 QEMU 窗口版的用户使用。
 
+## 界面语言 / Interface language
+
+双击启动器默认显示中文。运行 `pythonw.exe send_plan.pyw --lang en` 可以使用英文选择框和确认提示。用 `--lang zh` 选择中文。系统提供的按钮跟随 Windows 显示语言，传入的程序内容不会因为语言选择而改变。
+
+For English prompts, run `pythonw.exe send_plan.pyw --lang en`. The optional helper expects an existing, trusted KaliVM runtime and a separate 1 GiB FAT32 tools image. Close Kali first, then select the runtime folder, tools copy and exported JSON plan. This starts an offline VM with the plan on a temporary read-only drive.
+
+Open **KTOOL_IN** in Kali, then open a terminal in **KTOOLS**. Run `source ./go`, `k --lang en` and `k inbox` in order. Check `k list` and review scripts before running them. Use `--open-only` to start the VM without a plan. Native dialog buttons follow the Windows display language.
+
 ## 使用条件
 
 - Windows、Python 3.10 或更新版本，以及随 Python 安装的 Tk 图形组件。

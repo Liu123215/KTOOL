@@ -20,29 +20,50 @@ BLOCK = 512
 LABEL = b"KTOOL_IN   "
 
 
+language = "zh"
+
+
+def tr(zh, en):
+    return en if language == "en" else zh
+
+
 def read_plan(path):
     if path.is_symlink() or not path.is_file() or path.stat().st_size > LIMIT:
-        raise ValueError("请选择不超过 512 KiB 的本地方案文件。")
+        raise ValueError(
+            tr(
+                "请选择不超过 512 KiB 的本地方案文件。",
+                "Select a local plan no larger than 512 KiB.",
+            )
+        )
     with path.open("rb") as f:
         raw = f.read(LIMIT + 1)
     if len(raw) > LIMIT:
-        raise ValueError("方案文件过大。")
+        raise ValueError(tr("方案文件过大。", "The plan file is too large."))
     try:
         data = json.loads(raw.decode("utf-8-sig"))
     except (ValueError, RecursionError) as e:
-        raise ValueError("无法读取这个 JSON 方案。") from e
+        raise ValueError(tr("无法读取这个 JSON 方案。", "Could not read the JSON plan.")) from e
     if not isinstance(data, dict) or data.get("format") != "ktool/2":
-        raise ValueError("请选择由 KTOOL 2.0 导出的方案。")
+        raise ValueError(
+            tr("请选择由 KTOOL 2.x 导出的方案。", "Select a plan exported by KTOOL 2.x.")
+        )
     rows = data.get("commands")
     if not isinstance(rows, list) or not 1 <= len(rows) <= 32:
-        raise ValueError("每组需要 1 到 32 条命令。")
+        raise ValueError(
+            tr("每组需要 1 到 32 条命令。", "Each plan must contain 1 to 32 commands.")
+        )
     commands = []
     used = set()
     for r in rows:
         if not isinstance(r, dict) or not all(
             isinstance(r.get(k), str) for k in ("name", "lang", "code")
         ):
-            raise ValueError("有条命令缺少名称、语言或内容。")
+            raise ValueError(
+                tr(
+                    "有条命令缺少名称、语言或内容。",
+                    "A command is missing its name, language or code.",
+                )
+            )
         name = r["name"]
         code = r["code"]
         if (
@@ -53,21 +74,26 @@ def read_plan(path):
             or len(code.encode("utf-8")) > 65536
             or re.search(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f]", code)
         ):
-            raise ValueError("方案内含有无效或重复的命令，请先在命令中心检查。")
+            raise ValueError(
+                tr(
+                    "方案内含有无效或重复的命令，请先在命令中心检查。",
+                    "Invalid or duplicate command. Check the plan in the command center.",
+                )
+            )
         commands.append(dict(name=name, lang=r["lang"], code=code))
         used.add(name)
     payload = json.dumps(
         {"format": "ktool/2", "commands": commands}, ensure_ascii=False, separators=(",", ":")
     ).encode("utf-8")
     if len(payload) > LIMIT:
-        raise ValueError("方案文件过大。")
+        raise ValueError(tr("方案文件过大。", "The plan file is too large."))
     return payload, [c["name"] for c in commands]
 
 
 def make_disk(payload):
     """Build a 1.44 MiB FAT12 volume in memory. Never open an existing disk for writing."""
     if not 0 < len(payload) <= LIMIT:
-        raise ValueError("超出传输上限。")
+        raise ValueError(tr("超出传输上限。", "Transfer size limit exceeded."))
     disk = bytearray(2880 * BLOCK)
     disk[:11] = b"\xeb\x3c\x90KTOOL2  "
     struct.pack_into("<HBHBHHBHHHII", disk, 11, 512, 1, 1, 2, 224, 2880, 0xF0, 9, 18, 2, 0, 0)
@@ -121,21 +147,38 @@ def start_vm(home, work, payload, tools_image):
         or tools_image.suffix.lower() != ".img"
         or tools_image.stat().st_size != 1073741824
     ):
-        raise ValueError("请选择 1 GiB 的 KTOOL 虚拟工具盘副本。")
+        raise ValueError(
+            tr(
+                "请选择 1 GiB 的 KTOOL 虚拟工具盘副本。",
+                "Select a 1 GiB copy of the KTOOL virtual tools drive.",
+            )
+        )
     if (home / "tools.img").exists() and tools_image.samefile(home / "tools.img"):
-        raise ValueError("请选择独立工具盘副本，不能使用原窗口版的 tools.img。")
+        raise ValueError(
+            tr(
+                "请选择独立工具盘副本，不能使用原窗口版的 tools.img。",
+                "Use a separate copy of the tools drive. The original tools.img is protected.",
+            )
+        )
     with tools_image.open("rb") as disk:
         header = disk.read(512)
     if header[82:90] != b"FAT32   " or header[510:512] != b"\x55\xaa":
-        raise ValueError("请选择兼容的 FAT32 虚拟工具盘副本。")
+        raise ValueError(
+            tr(
+                "请选择兼容的 FAT32 虚拟工具盘副本。",
+                "Select a compatible FAT32 copy of the virtual tools drive.",
+            )
+        )
     engine = home / "engine/qemu-system-x86_64.exe"
     if (
         not all((home / path).is_file() for path in ("live.iso", "vmlinuz", "initrd.img"))
         or not engine.is_file()
     ):
-        raise ValueError("没有找到完整的 KaliVM 文件夹。")
+        raise ValueError(
+            tr("没有找到完整的 KaliVM 文件夹。", "The KaliVM folder is missing required files.")
+        )
     if not work.is_dir():
-        raise ValueError("找不到临时目录。")
+        raise ValueError(tr("找不到临时目录。", "Temporary directory not found."))
     args = [
         str(engine),
         "-name",
@@ -202,7 +245,10 @@ def start_vm(home, work, payload, tools_image):
         h = kernel.CreateFileW(str(tools_image), 0x80000000, 0, None, 3, 0, None)
         if h == wintypes.HANDLE(-1).value:
             raise ValueError(
-                "窗口版工具盘正在使用或无法读取。请先从 Kali 内正常关机，等窗口消失后再传入。"
+                tr(
+                    "窗口版工具盘正在使用或无法读取。请先从 Kali 内正常关机，等窗口消失后再传入。",
+                    "The virtual tools drive is busy or unavailable. Shut down Kali and wait for its window to close before importing.",
+                )
             )
         kernel.CloseHandle.argtypes = [wintypes.HANDLE]
         kernel.CloseHandle(h)
@@ -225,7 +271,12 @@ def start_vm(home, work, payload, tools_image):
             check=False,
         )
         if completed.returncode:
-            raise RuntimeError("窗口版未能正常运行。请确认已经关闭原窗口，并检查 KaliVM 资源。")
+            raise RuntimeError(
+                tr(
+                    "窗口版未能正常运行。请确认已经关闭原窗口，并检查 KaliVM 资源。",
+                    "The VM could not run. Close the previous window and check the KaliVM files.",
+                )
+            )
     finally:
         if path is not None:
             path.unlink(missing_ok=True)
@@ -235,7 +286,9 @@ def main():
     import tkinter as tk
     from tkinter import filedialog, messagebox
 
+    global language
     parser = argparse.ArgumentParser()
+    parser.add_argument("--lang", choices=("zh", "en"), default="zh", help="Dialog language")
     parser.add_argument("--vm", type=Path)
     parser.add_argument("--work", type=Path)
     parser.add_argument("--tools", type=Path)
@@ -244,13 +297,20 @@ def main():
     )
     parser.add_argument("--downloads", type=Path)
     args = parser.parse_args()
+    language = args.lang
     root = tk.Tk()
     root.withdraw()
-    title = "KTOOL · 窗口版" if args.open_only else "KTOOL · 传入窗口版"
+    title = (
+        tr("KTOOL · 窗口版", "KTOOL · Kali VM")
+        if args.open_only
+        else tr("KTOOL · 传入窗口版", "KTOOL · Import to Kali")
+    )
     try:
         home = args.vm
         if not home:
-            chosen = filedialog.askdirectory(title="选择你信任的 KaliVM 运行目录")
+            chosen = filedialog.askdirectory(
+                title=tr("选择你信任的 KaliVM 运行目录", "Choose a trusted KaliVM runtime folder")
+            )
             if not chosen:
                 return
             home = Path(chosen)
@@ -258,7 +318,11 @@ def main():
         tools_image = args.tools
         if not tools_image:
             picked_image = filedialog.askopenfilename(
-                title="选择独立的 KTOOL 2.0 工具盘副本", filetypes=[("FAT32 工具盘副本", "*.img")]
+                title=tr(
+                    "选择独立的 KTOOL 2.x 工具盘副本",
+                    "Choose a separate copy of the KTOOL 2.x tools drive",
+                ),
+                filetypes=[(tr("FAT32 工具盘副本", "FAT32 tools drive copy"), "*.img")],
             )
             if not picked_image:
                 return
@@ -267,21 +331,31 @@ def main():
             start_vm(home.resolve(), work.resolve(), None, tools_image)
             return
         picked = filedialog.askopenfilename(
-            title="选择 KTOOL 导出的 JSON 方案",
+            title=tr("选择 KTOOL 导出的 JSON 方案", "Choose an exported KTOOL JSON plan"),
             initialdir=str(args.downloads or Path.home()),
-            filetypes=[("KTOOL 方案", "*.json")],
+            filetypes=[(tr("KTOOL 方案", "KTOOL plan"), "*.json")],
         )
         if not picked:
             return
         payload, names = read_plan(Path(picked))
-        summary = "、".join(names[:6]) + (" 等" if len(names) > 6 else "")
+        summary = tr("、", ", ").join(names[:6]) + (
+            tr(" 等", " and more") if len(names) > 6 else ""
+        )
         if not messagebox.askokcancel(
             title,
-            f"将 {len(names)} 条命令作为只读盘带入 Kali\n{summary}\n\n"
-            "1. 启动后，在 Kali 文件管理器里点一下 KTOOL_IN。\n"
-            "2. 打开 KTOOLS，右键在此打开终端。\n"
-            "3. 输入 source ./go，再输入 k inbox 。\n\n"
-            "只传入所选方案，本次窗口版不连接网络。保存后不会自动运行。确定启动？",
+            tr(
+                f"将 {len(names)} 条命令作为只读盘带入 Kali\n{summary}\n\n"
+                "1. 启动后，在 Kali 文件管理器里点一下 KTOOL_IN。\n"
+                "2. 打开 KTOOLS，右键在此打开终端。\n"
+                "3. 输入 source ./go，再输入 k inbox 。\n\n"
+                "只传入所选方案，本次窗口版不连接网络。保存后不会自动运行。确定启动？",
+                f"Bring a plan with {len(names)} shortcut(s) into Kali on a read-only drive\n{summary}\n\n"
+                "1. Open KTOOL_IN in the Kali file manager.\n"
+                "2. In KTOOLS, right-click and choose Open Terminal Here.\n"
+                "3. Type source ./go, then k --lang en and k inbox.\n\n"
+                "Only the selected plan is attached. The VM is offline. "
+                "Saving does not run any scripts. Start Kali now?",
+            ),
         ):
             return
         start_vm(home.resolve(), work.resolve(), payload, tools_image)

@@ -11,6 +11,27 @@ BRIDGE = runpy.run_path(str(Path(__file__).resolve().parents[1] / "windows" / "s
 
 
 class OfflineTransfer(unittest.TestCase):
+    def test_language_changes_messages_only(self):
+        read_plan = BRIDGE["read_plan"]
+        state = read_plan.__globals__
+        original = state["language"]
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                path = Path(tmp) / "plan.json"
+                row = {"name": "msg", "lang": "py", "code": "print('中文 English')\n"}
+                good = {"format": "ktool/2", "commands": [row]}
+                results = []
+                for lang, msg in [("zh", "无效或重复"), ("en", "Invalid or duplicate")]:
+                    state["language"] = lang
+                    path.write_text(json.dumps(good), encoding="utf8")
+                    results.append(read_plan(path))
+                    path.write_text(json.dumps({**good, "commands": [row, row]}), encoding="utf8")
+                    with self.assertRaisesRegex(ValueError, msg):
+                        read_plan(path)
+                self.assertEqual(results[0], results[1])
+        finally:
+            state["language"] = original
+
     def test_read_only_drive_flags(self):
         args = BRIDGE["virtual_drive"](Path("test,dir/plan.img"))
         self.assertIn("readonly=on", args[1])

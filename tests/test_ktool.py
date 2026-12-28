@@ -36,20 +36,119 @@ class OfflineCommands(unittest.TestCase):
         for name in ("k.py", "go", "START.html"):
             shutil.copyfile(ROOT / name, self.work / name)
 
-    def run_k(self, *args, data=b"", success=True):
+    def run_k(self, *args, data=b"", success=True, errors=False):
         cmd = [sys.executable, "-X", "utf8", "-I", "-B", "k.py", *args]
         proc = subprocess.run(
-            cmd, cwd=self.work, input=data, capture_output=True, timeout=25, check=False
+            cmd,
+            cwd=self.work,
+            input=data,
+            capture_output=True,
+            timeout=25,
+            check=False,
+            env={**os.environ, "XDG_CONFIG_HOME": str(self.work / "test-config")},
         )
         if success:
             self.assertEqual(proc.returncode, 0, proc.stderr.decode("utf-8", "replace"))
         else:
             self.assertNotEqual(proc.returncode, 0)
             self.assertNotIn(b"Traceback", proc.stderr)
-        return proc.stdout.decode("utf-8").replace("\r\n", "\n")
+        return (proc.stderr if errors else proc.stdout).decode("utf-8").replace("\r\n", "\n")
+
+    def test_language_persistence_override_and_reset(self):
+        self.assertIn("随身命令", self.run_k("help"))
+        self.assertIn("Portable commands", self.run_k("--lang", "en", "help"))
+        config = self.work / "test-config" / "ktool" / "language"
+        self.assertFalse(config.exists())
+        self.assertIn("English selected", self.run_k("--lang", "en"))
+        self.assertEqual(config.read_bytes(), b"en\n")
+        self.assertIn("KTOOL is ready", self.run_k("--intro"))
+        self.assertIn("System overview", self.run_k("health"))
+        self.assertIn("本机概览", self.run_k("--lang", "zh", "health"))
+        self.assertIn("Portable commands", self.run_k("help"))
+        self.run_k("--lang", "unknown", success=False)
+        self.assertEqual(config.read_bytes(), b"en\n")
+        self.assertIn("已切换到中文", self.run_k("--lang", "zh"))
+        self.assertIn("随身命令", self.run_k("help"))
+        self.assertEqual(config.read_bytes(), b"zh\n")
+
+    def test_language_menu_and_existing_lang_shortcut(self):
+        self.run_k("save", "lang", "py", data=b"print('kept')\n")
+        self.assertEqual(self.run_k("lang"), "kept\n")
+        menu = self.run_k(data=b"26\n10\n99\n0\n")
+        for label in [
+            "切换到 English",
+            "Switch to 中文",
+            "k batch",
+            "List scripts",
+            "Choose >",
+            "from 0 to 26",
+        ]:
+            self.assertIn(label, menu)
+        self.assertIn("Current language  English", self.run_k("--lang"))
+        self.assertEqual(self.run_k("lang"), "kept\n")
+        self.assertIn("已切换到中文", self.run_k(data=b"26\n0\n"))
+        self.assertIn("当前语言", self.run_k("--lang"))
+
+    def test_language_switch_preserves_plan_outputs_and_duplicate_protection(self):
+        original = 'for text in ["English", "中文"]:\n    print(text)\n'
+        data = group(script("first", "sh", "date\necho OK"), script("second", "py", original))
+        msg = self.run_k("--lang", "en", "batch", data=data)
+        self.assertIn("Saved 2 commands", msg)
+        self.assertIn("k first && k second", msg)
+        self.assertNotIn("English", msg)
+        self.assertEqual(self.run_k("second"), "English\n中文\n")
+        self.assertEqual(self.run_k("--lang", "en", "second"), "English\n中文\n")
+        for locale, expected in (("en", "already exists"), ("zh", "已存在")):
+            proc = self.run_k(
+                "--lang",
+                locale,
+                "batch",
+                data=group(script("third"), script("second")),
+                success=False,
+                errors=True,
+            )
+            self.assertIn(expected, proc)
+            self.assertFalse((self.scripts / "third.py").exists())
+        self.assertEqual((self.scripts / "second.py").read_bytes(), original.encode())
+
+    def test_language_setting_rejects_unrelated_files(self):
+        config = self.work / "test-config" / "ktool" / "language"
+        config.parent.mkdir(parents=True)
+        config.write_bytes(b"personal text\n")
+        self.assertIn("随身命令", self.run_k("help"))
+        error = self.run_k("--lang", "en", success=False, errors=True)
+        self.assertIn("Could not save", error)
+        self.assertEqual(config.read_bytes(), b"personal text\n")
+        self.assertIn("Portable commands", self.run_k("--lang", "en", "help"))
+
+    @unittest.skipUnless(os.name == "posix", "POSIX symlinks")
+    def test_language_setting_rejects_links(self):
+        config = self.work / "test-config" / "ktool" / "language"
+        config.parent.mkdir(parents=True)
+        target = self.work / "protected"
+        target.write_bytes(b"zh\n")
+        config.symlink_to(target)
+        self.run_k("--lang", "en", success=False)
+        self.assertTrue(config.is_symlink())
+        self.assertEqual(target.read_bytes(), b"zh\n")
+
+    def test_prompt_language_has_no_effect_on_notes(self):
+        self.run_k("--lang", "en", "note", "原文 Mixed")
+        self.assertIn("原文 Mixed", self.run_k("notes"))
+        self.assertIn("All notes", self.run_k("--lang", "en", "notes"))
+        self.assertIn("No matching scripts", self.run_k("--lang", "en", "find", "missing"))
+        for command, expected in [
+            (("batch",), "Invalid plan"),
+            (("save", "demo", "bad"), "py or sh"),
+            (("absent",), "not found"),
+        ]:
+            self.assertIn(
+                expected,
+                self.run_k("--lang", "en", *command, data=b"?", success=False, errors=True),
+            )
 
     def test_version_and_menu(self):
-        self.assertIn("2.0.0", self.run_k("version"))
+        self.assertIn("2.1.0", self.run_k("version"))
         menu = self.run_k(data=b"10\n0\n")
         self.assertIn("k list", menu)
         self.assertIn("k batch", menu)

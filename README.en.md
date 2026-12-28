@@ -1,15 +1,15 @@
-# KTOOL 2.0 · Portable Offline Command Center for Kali Live
+# KTOOL 2.1 · Portable Offline Command Center for Kali Live
 
 **[简体中文](README.md) | English**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-2.0.0-brightgreen.svg)](README.md)
+[![Version](https://img.shields.io/badge/version-2.1.0-brightgreen.svg)](README.md)
 
 Turn your everyday multiline Bash and Python scripts into short, reusable commands. For example, run `k daily` to see the date and available disk space, or `k greet` to run a small Python greeting script. Write several shortcuts together, save them in one batch, and edit or run each one independently.
 
 **[Download source ZIP](https://github.com/Liu123215/KTOOL/archive/refs/heads/main.zip)** · [Chinese quick-start guide](先读我.txt) · [Windows plan transfer](windows/README.md) · [Verification notes](docs/verification.md) · [MIT license](LICENSE)
 
-![Multiline shortcut editor with Bash and Python commands and a batch-save preview](docs/shortcuts.jpg)
+![Multiline shortcut editor with Bash and Python commands and a batch-save preview](docs/shortcuts-en.jpg)
 
 ## Highlights
 
@@ -20,7 +20,21 @@ Turn your everyday multiline Bash and Python scripts into short, reusable comman
 - **Organization:** Search 32 command cards, browse categories, use favorites and recent history, and switch between light and dark themes.
 - **Your data stays yours:** Manage scripts and notes locally, and create verified backups. Save operations do not execute scripts.
 
-The application interface is currently in Chinese; this document explains the relevant labels in English.
+## Switch between Chinese and English
+
+Choose **English** or **中文** at the top of `START.html` or in a command dialog. The editor, templates, guide and local viewer switch together. Both Chinese and English search terms work in either language. Switching preserves drafts, script names, shortcut order and favorites.
+
+| After running `source ./go` in Kali | Effect |
+| --- | --- |
+| `k --lang en` | Remember English for menus, prompts and help |
+| `k --lang zh` | Remember Chinese |
+| `k --lang` | Show the current terminal language |
+| `k --lang zh help` | Read Chinese help once without changing the preference |
+| `k` followed by `26` | Toggle the menu language. Options 1–25 keep their original numbers. |
+
+The page remembers the choice at the current browser location when local storage is available. Select **Save locally** or **Export JSON** separately to keep a draft. The terminal writes only an explicit choice to `$XDG_CONFIG_HOME/ktool/language`, falling back to `~/.config/ktool/language`. A Live reboot may reset preferences. An existing shortcut named `lang` still runs with `k lang`.
+
+`k ui` and `k guide` start in the terminal language. Choose **Refresh** to repeat a local check after switching. Personal notes, script output and raw system values keep their original text. Version 2.1 uses the same `ktool/2` JSON format as 2.0.
 
 ## Quick start
 
@@ -39,10 +53,10 @@ The CLI requires Python 3.10 or later and standard Linux utilities; its core fea
 
 ## Turn multiline code into short commands
 
-Open the shortcut editor (快捷命令). Give your script a name, choose Bash or Python, and press Enter to add lines. Use Add command (添加命令) to add another script, or choose one of the six templates. Each group supports up to 32 shortcuts, which can be reordered, duplicated or removed.
+Open Shortcuts (快捷命令). Give your script a name, choose Bash or Python, and press Enter to add lines. Use Add shortcut (添加命令) to add another script, or choose one of the six templates. Each group supports up to 32 shortcuts, which can be reordered, duplicated or removed.
 
-- **Save one:** click Copy this save command (复制本条保存命令) under the editor.
-- **Save a group:** click Copy all save commands (复制整组保存命令), paste into a KTOOL-enabled terminal with `Ctrl + Shift + V`, review the contents, and press Enter. Saving does not run the scripts.
+- **Save one:** click Copy save command (复制本条保存命令) under the editor.
+- **Save a group:** click Copy batch save (复制整组保存命令), paste into a KTOOL-enabled terminal with `Ctrl + Shift + V`, review the contents, and press Enter. Saving does not run the scripts.
 - **Inspect before running:** use `k list` to view the available shortcuts, `k show daily` to inspect the script, and `k edit daily` to edit it. After saving, run `k daily`, or use `k daily && k greet` to run two shortcuts in sequence. The second command does not run if the first fails.
 
 You can also save a script directly in your terminal without opening the web interface:
@@ -67,7 +81,7 @@ For interactive input, type `k save report` or `k save demo py`, paste the conte
 
 ## Offline command center
 
-![Dark theme showing the offline command center, navigation and categorized command cards](docs/commands.jpg)
+![Dark theme showing the offline command center, navigation and categorized command cards](docs/commands-en.jpg)
 
 The command center includes 32 command cards, category navigation, search, favorites, recent history, card and list views, and light/dark themes. Press `/` to search and `Enter` to copy the first result.
 
@@ -87,7 +101,7 @@ The command center includes 32 command cards, category navigation, search, favor
 
 ## Plans, data and privacy
 
-- Save to this page (保存到本页) stores your current plan in the browser. It may not survive browser changes, clearing browser data or closing a Live session. Export plan (导出方案) saves a JSON file you can import on another device.
+- Save locally (保存到本页) stores your current plan in the browser. It may not survive browser changes, clearing browser data or closing a Live session. Export JSON (导出方案) saves a JSON file you can import on another device.
 - On Kali, use `k batch ktool-plan.json` to save a plan to `scripts/`. Replace the filename with your actual download name. See the [optional read-only Windows transfer drive](windows/README.md) for an alternative.
 - Shortcut names must start with a lowercase letter and contain no more than 32 characters. Lowercase letters, digits, underscores and hyphens are allowed. Duplicate names, invalid names and malformed plans are rejected before writing. Each script can contain up to 64 KiB of code; the full JSON plan can be up to 512 KiB. If a storage device fails during a write, check the saved files with `k list`.
 - Scripts run with the current user's permissions. Only execute code you have reviewed and trust. Notes, scripts, backups and exported plans are plain text: do not store passwords or private keys. Keep an additional backup on a separate drive.
@@ -103,9 +117,11 @@ python3 ui/build.py --check
 python3 -B -m unittest discover -s tests -v
 ```
 
+For the optional browser suite, use `node tests/ui_language.cjs` with Node.js, Playwright and Chromium already installed. Set `KTOOL_BROWSER` to use an existing Chromium-based executable. The test runs offline in fresh browser contexts and uses mock local status responses. The application itself needs none of these test dependencies.
+
 Tests run in temporary directories. Before committing, review the version-control changes, especially changes affecting the three bundled example scripts.
 
-KTOOL 2.0 was tested in an isolated Kali Live 2025.3 VM: all 17 automated tests passed. On Windows, 16 tests passed and the remaining POSIX-specific test passed on Kali. The documented validation covers the offline editor, grouped saves, script integrity, local checks and plan transfer. See the [verification notes](docs/verification.md) for scope and limitations; this is not a claim of testing every hardware configuration or physical USB boot.
+All 24 Python tests passed on KTOOL 2.1 in an isolated Kali Live 2025.3 VM. On Windows, 22 passed and the two POSIX-only checks were skipped. Browser tests covered all 32 command dialogs, language switching with unsaved edits, identical JSON exports in both languages and 27 viewport widths. See the [verification notes](docs/verification.md) for scope and limitations. Physical USB boot and external networks were outside the test.
 
 This repository distributes source code, documentation and examples only. Kali system images, virtualization environments and personal data are not included and must be prepared separately.
 
@@ -115,4 +131,4 @@ KTOOL is released under the [MIT License](LICENSE). Feedback and contributions a
 
 ---
 
-[简体中文](README.md) · [Back to top](#ktool-20--portable-offline-command-center-for-kali-live)
+[简体中文](README.md) · [Back to top](#ktool-21--portable-offline-command-center-for-kali-live)
